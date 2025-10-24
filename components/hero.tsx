@@ -1,6 +1,9 @@
+"use client"
+
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Zap } from "lucide-react"
-import Image from "next/image"
+import { ArrowRight, Zap, Wrench, ShoppingCart, Star } from "lucide-react"
+import Link from "next/link"
+import { Badge } from "@/components/ui/badge"
 
 export function Hero() {
   return (
@@ -16,66 +19,91 @@ export function Hero() {
           {/* Left Content */}
           <div className="space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-accent/10 rounded-full border border-accent/20">
-                <Zap className="w-4 h-4 text-accent" />
-                <span className="text-sm font-medium text-accent">Fast & Reliable Service</span>
-              </div>
+              <Badge variant="secondary" className="inline-flex items-center gap-2 px-4 py-2">
+                <Zap className="w-4 h-4" />
+                Sunny&apos;s Professional Service
+              </Badge>
               <h1 className="text-5xl md:text-6xl font-bold text-foreground leading-tight text-balance">
-                Expert Computer Repair & Custom PC Building
+                Expert Computer Repair & Tech Solutions
               </h1>
               <p className="text-lg text-muted-foreground leading-relaxed text-balance">
-                Professional repair services, custom PC assembly, and premium components. Get your devices fixed fast or
-                build your dream machine.
+                Professional repair services, custom PC building, and quality tech products. 
+                Sunny&apos;s team delivers fast, reliable solutions for all your computer needs.
               </p>
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-                Book Repair Now
-                <ArrowRight className="w-4 h-4" />
+              <Button size="lg" asChild className="gap-2">
+                <Link href="/repair">
+                  <Wrench className="w-4 h-4" />
+                  Book Repair Now
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-border hover:bg-muted bg-transparent">
-                Build Custom PC
+              <Button size="lg" variant="outline" asChild className="gap-2">
+                <Link href="/products">
+                  <ShoppingCart className="w-4 h-4" />
+                  Shop Products
+                </Link>
               </Button>
             </div>
 
             {/* Trust Signals */}
             <div className="grid grid-cols-3 gap-4 pt-4">
-              <div>
-                <div className="text-2xl font-bold text-primary">500+</div>
-                <p className="text-sm text-muted-foreground">Repairs Monthly</p>
+              <div className="text-center sm:text-left">
+                <div className="text-2xl font-bold text-primary">2000+</div>
+                <p className="text-sm text-muted-foreground">Happy Customers</p>
               </div>
-              <div>
-                <div className="text-2xl font-bold text-primary">4.9★</div>
-                <p className="text-sm text-muted-foreground">Customer Rating</p>
+              <div className="text-center sm:text-left">
+                <div className="text-2xl font-bold text-primary flex items-center gap-1 justify-center sm:justify-start">
+                  4.9
+                  <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                </div>
+                <p className="text-sm text-muted-foreground">Google Reviews</p>
               </div>
-              <div>
-                <div className="text-2xl font-bold text-primary">24h</div>
-                <p className="text-sm text-muted-foreground">Fast Turnaround</p>
+              <div className="text-center sm:text-left">
+                <div className="text-2xl font-bold text-primary">Same Day</div>
+                <p className="text-sm text-muted-foreground">Most Repairs</p>
               </div>
             </div>
           </div>
 
           {/* Right Visual */}
-          <div className="relative h-96 md:h-full">
+          <div className="relative h-96 md:h-[500px]">
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl overflow-hidden">
-              <Image
-                src="/computer-repair-technician-working-on-laptop.png"
-                alt="Professional computer repair technician"
-                className="w-full h-full object-cover"
-                layout="fill"
-              />
+              {/* Placeholder for hero image */}
+              <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                <div className="text-center space-y-4">
+                  <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto">
+                    <Wrench className="w-12 h-12 text-primary-foreground" />
+                  </div>
+                  <p className="text-muted-foreground">Hero Image Coming Soon</p>
+                </div>
+              </div>
             </div>
-            {/* Floating card */}
+            
+            {/* Floating cards */}
             <div className="absolute -bottom-6 -left-6 bg-card border border-border rounded-xl p-4 shadow-lg max-w-xs">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-green-600" />
                 </div>
                 <div>
                   <p className="font-semibold text-foreground">Same-Day Service</p>
-                  <p className="text-sm text-muted-foreground">Most repairs completed today</p>
+                  <p className="text-sm text-muted-foreground">Most repairs done today</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="absolute -top-6 -right-6 bg-card border border-border rounded-xl p-4 shadow-lg max-w-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <ShoppingCart className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="font-semibold text-foreground">Premium Products</p>
+                  <p className="text-sm text-muted-foreground">Laptops, PCs & Parts</p>
                 </div>
               </div>
             </div>

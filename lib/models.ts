@@ -1,0 +1,316 @@
+import mongoose, { Document, Schema } from "mongoose"
+
+// User Model
+export interface IUser extends Document {
+  _id: string
+  phone: string
+  profile: {
+    name: string
+    email?: string
+    avatar?: string
+  }
+  role: "customer" | "admin" | "technician"
+  addresses: Array<{
+    type: string
+    street: string
+    city: string
+    state: string
+    zipCode: string
+    isDefault: boolean
+  }>
+  createdAt: Date
+  updatedAt: Date
+}
+
+const userSchema = new Schema<IUser>({
+  phone: { type: String, required: true, unique: true },
+  profile: {
+    name: { type: String, required: true },
+    email: { type: String },
+    avatar: { type: String }
+  },
+  role: { 
+    type: String, 
+    enum: ["customer", "admin", "technician"], 
+    default: "customer" 
+  },
+  addresses: [{
+    type: { type: String, required: true },
+    street: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    zipCode: { type: String, required: true },
+    isDefault: { type: Boolean, default: false }
+  }]
+}, { timestamps: true })
+
+// Product Model
+export interface IProduct extends Document {
+  _id: string
+  name: string
+  description: string
+  brand: string
+  category: string
+  subcategory?: string
+  price: number
+  comparePrice?: number
+  stock: number
+  images: string[]
+  specifications: Record<string, string>
+  features: string[]
+  tags: string[]
+  status: "active" | "inactive" | "discontinued"
+  seo: {
+    slug: string
+    metaTitle?: string
+    metaDescription?: string
+  }
+  createdAt: Date
+  updatedAt: Date
+}
+
+const productSchema = new Schema<IProduct>({
+  name: { type: String, required: true },
+  description: { type: String, required: true },
+  brand: { type: String, required: true },
+  category: { type: String, required: true },
+  subcategory: { type: String },
+  price: { type: Number, required: true },
+  comparePrice: { type: Number },
+  stock: { type: Number, required: true, default: 0 },
+  images: [{ type: String }],
+  specifications: { type: Schema.Types.Mixed, default: {} },
+  features: [{ type: String }],
+  tags: [{ type: String }],
+  status: { 
+    type: String, 
+    enum: ["active", "inactive", "discontinued"], 
+    default: "active" 
+  },
+  seo: {
+    slug: { type: String, unique: true },
+    metaTitle: { type: String },
+    metaDescription: { type: String }
+  }
+}, { timestamps: true })
+
+// Cart Item Model
+export interface ICartItem {
+  productId: string
+  quantity: number
+  price: number
+}
+
+// Order Model
+export interface IOrder extends Document {
+  _id: string
+  orderNumber: string
+  userId: string
+  items: Array<{
+    productId: string
+    name: string
+    price: number
+    quantity: number
+    image?: string
+  }>
+  subtotal: number
+  tax: number
+  shipping: number
+  total: number
+  status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled"
+  paymentStatus: "pending" | "paid" | "failed" | "refunded"
+  paymentMethod?: string
+  shippingAddress: {
+    name: string
+    phone: string
+    street: string
+    city: string
+    state: string
+    zipCode: string
+  }
+  billingAddress?: {
+    name: string
+    phone: string
+    street: string
+    city: string
+    state: string
+    zipCode: string
+  }
+  trackingNumber?: string
+  notes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+const orderSchema = new Schema<IOrder>({
+  orderNumber: { type: String, required: true, unique: true },
+  userId: { type: String, required: true },
+  items: [{
+    productId: { type: String, required: true },
+    name: { type: String, required: true },
+    price: { type: Number, required: true },
+    quantity: { type: Number, required: true },
+    image: { type: String }
+  }],
+  subtotal: { type: Number, required: true },
+  tax: { type: Number, required: true },
+  shipping: { type: Number, required: true },
+  total: { type: Number, required: true },
+  status: { 
+    type: String, 
+    enum: ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"], 
+    default: "pending" 
+  },
+  paymentStatus: { 
+    type: String, 
+    enum: ["pending", "paid", "failed", "refunded"], 
+    default: "pending" 
+  },
+  paymentMethod: { type: String },
+  shippingAddress: {
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
+    street: { type: String, required: true },
+    city: { type: String, required: true },
+    state: { type: String, required: true },
+    zipCode: { type: String, required: true }
+  },
+  billingAddress: {
+    name: { type: String },
+    phone: { type: String },
+    street: { type: String },
+    city: { type: String },
+    state: { type: String },
+    zipCode: { type: String }
+  },
+  trackingNumber: { type: String },
+  notes: { type: String }
+}, { timestamps: true })
+
+// Repair Request Model
+export interface IRepairRequest extends Document {
+  _id: string
+  ticketNumber: string
+  userId: string
+  deviceType: string
+  brand: string
+  model: string
+  issueDescription: string
+  images?: string[]
+  status: "received" | "diagnosed" | "waiting-approval" | "in-progress" | "completed" | "delivered" | "cancelled"
+  priority: "low" | "medium" | "high" | "urgent"
+  assignedTechnician?: string
+  estimatedCost?: number
+  actualCost?: number
+  diagnosis?: string
+  workPerformed?: string
+  partsUsed?: Array<{
+    name: string
+    cost: number
+    quantity: number
+  }>
+  dateReceived: Date
+  estimatedCompletion?: Date
+  actualCompletion?: Date
+  customerNotes?: string
+  technicianNotes?: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+const repairRequestSchema = new Schema<IRepairRequest>({
+  ticketNumber: { type: String, required: true, unique: true },
+  userId: { type: String, required: true },
+  deviceType: { type: String, required: true },
+  brand: { type: String, required: true },
+  model: { type: String, required: true },
+  issueDescription: { type: String, required: true },
+  images: [{ type: String }],
+  status: { 
+    type: String, 
+    enum: ["received", "diagnosed", "waiting-approval", "in-progress", "completed", "delivered", "cancelled"], 
+    default: "received" 
+  },
+  priority: { 
+    type: String, 
+    enum: ["low", "medium", "high", "urgent"], 
+    default: "medium" 
+  },
+  assignedTechnician: { type: String },
+  estimatedCost: { type: Number },
+  actualCost: { type: Number },
+  diagnosis: { type: String },
+  workPerformed: { type: String },
+  partsUsed: [{
+    name: { type: String, required: true },
+    cost: { type: Number, required: true },
+    quantity: { type: Number, required: true, default: 1 }
+  }],
+  dateReceived: { type: Date, default: Date.now },
+  estimatedCompletion: { type: Date },
+  actualCompletion: { type: Date },
+  customerNotes: { type: String },
+  technicianNotes: { type: String }
+}, { timestamps: true })
+
+// Category Model
+export interface ICategory extends Document {
+  _id: string
+  name: string
+  slug: string
+  description?: string
+  parent?: string
+  image?: string
+  status: "active" | "inactive"
+  order: number
+  createdAt: Date
+  updatedAt: Date
+}
+
+const categorySchema = new Schema<ICategory>({
+  name: { type: String, required: true },
+  slug: { type: String, required: true, unique: true },
+  description: { type: String },
+  parent: { type: String },
+  image: { type: String },
+  status: { 
+    type: String, 
+    enum: ["active", "inactive"], 
+    default: "active" 
+  },
+  order: { type: Number, default: 0 }
+}, { timestamps: true })
+
+// Brand Model
+export interface IBrand extends Document {
+  _id: string
+  name: string
+  slug: string
+  logo?: string
+  description?: string
+  status: "active" | "inactive"
+  order: number
+  createdAt: Date
+  updatedAt: Date
+}
+
+const brandSchema = new Schema<IBrand>({
+  name: { type: String, required: true, unique: true },
+  slug: { type: String, required: true, unique: true },
+  logo: { type: String },
+  description: { type: String },
+  status: { 
+    type: String, 
+    enum: ["active", "inactive"], 
+    default: "active" 
+  },
+  order: { type: Number, default: 0 }
+}, { timestamps: true })
+
+// Export models
+export const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema)
+export const Product = mongoose.models.Product || mongoose.model<IProduct>("Product", productSchema)
+export const Order = mongoose.models.Order || mongoose.model<IOrder>("Order", orderSchema)
+export const RepairRequest = mongoose.models.RepairRequest || mongoose.model<IRepairRequest>("RepairRequest", repairRequestSchema)
+export const Category = mongoose.models.Category || mongoose.model<ICategory>("Category", categorySchema)
+export const Brand = mongoose.models.Brand || mongoose.model<IBrand>("Brand", brandSchema)
