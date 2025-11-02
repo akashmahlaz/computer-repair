@@ -2,9 +2,6 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "./lib/auth.config";
 
-// Use Node.js runtime instead of Edge for Better Auth compatibility
-export const runtime = "nodejs";
-
 export default async function proxy(request: NextRequest) {
   // Check if accessing admin routes
   if (request.nextUrl.pathname.startsWith("/admin")) {
