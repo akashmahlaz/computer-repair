@@ -275,7 +275,7 @@ export default function ProductsPage() {
           <Checkbox
             id="in-stock"
             checked={inStockOnly}
-            onCheckedChange={setInStockOnly}
+            onCheckedChange={(checked) => setInStockOnly(checked === true)}
           />
           <Label htmlFor="in-stock">In Stock Only</Label>
         </div>

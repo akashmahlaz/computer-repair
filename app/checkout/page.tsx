@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "next-auth/react"
-import { useCartStore } from "@/store/cart-store"
+import { useCartStore } from "@/store/cart"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -28,7 +28,7 @@ export default function CheckoutPage() {
     firstName: "",
     lastName: "",
     email: "",
-    phone: session?.user?.phone || "",
+    phone: "",
     address: "",
     city: "",
     state: "",
@@ -75,7 +75,7 @@ export default function CheckoutPage() {
 
     try {
       const orderData = {
-        userId: session.user.id,
+        userId: session.user!.id,
         items: items.map(item => ({
           productId: item.id,
           name: item.name,
@@ -335,7 +335,7 @@ export default function CheckoutPage() {
               <Checkbox
                 id="terms"
                 checked={agreeToTerms}
-                onCheckedChange={setAgreeToTerms}
+                onCheckedChange={(checked) => setAgreeToTerms(checked === true)}
               />
               <Label htmlFor="terms" className="text-sm">
                 I agree to the <a href="/terms" className="underline">terms and conditions</a> and <a href="/privacy" className="underline">privacy policy</a>
@@ -355,7 +355,7 @@ export default function CheckoutPage() {
                 <div key={item.id} className="flex items-center gap-4">
                   <div className="relative h-16 w-16 overflow-hidden rounded-md border">
                     <Image
-                      src={item.image}
+                      src={item.image || "/placeholder-product.png"}
                       alt={item.name}
                       fill
                       className="object-cover"

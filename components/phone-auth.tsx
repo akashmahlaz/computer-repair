@@ -10,27 +10,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import {
   InputOTP,
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
-import { toast } from "react-hot-toast"
-import { Loader2 } from "lucide-react"
+import { Loader2, Phone } from "lucide-react"
+import Link from "next/link"
+import toast from "react-hot-toast"
 
 interface PhoneAuthProps {
   className?: string
   onSuccess?: () => void
+  mode?: "signin" | "signup"
 }
 
-export function PhoneAuth({ className, onSuccess }: PhoneAuthProps) {
+export function PhoneAuth({ className, onSuccess, mode = "signin" }: PhoneAuthProps) {
   const [phone, setPhone] = useState("")
   const [otp, setOtp] = useState("")
   const [step, setStep] = useState<"phone" | "otp">("phone")
@@ -130,46 +127,50 @@ export function PhoneAuth({ className, onSuccess }: PhoneAuthProps) {
 
   return (
     <Card className={className}>
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl">
-          {step === "phone" ? "Sign in with Phone" : "Verify Your Phone"}
-        </CardTitle>
-        <CardDescription>
-          {step === "phone" 
-            ? "Enter your phone number to get started" 
-            : `We sent a 6-digit code to ${phone}`
-          }
-        </CardDescription>
+      <CardHeader className="text-center space-y-4">
+        <div className="mx-auto w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+          <Phone className="h-6 w-6 text-primary" />
+        </div>
+        <div className="space-y-2">
+          <CardTitle className="text-2xl">
+            {mode === "signup" ? "Create Account" : "Sign In"}
+          </CardTitle>
+          <CardDescription>
+            {step === "phone" 
+              ? "Enter your phone number to get started" 
+              : `We sent a 6-digit code to ${phone}`
+            }
+          </CardDescription>
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         {step === "phone" ? (
           <form onSubmit={handleSendOTP} className="space-y-4">
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="phone">Phone Number</FieldLabel>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="+1 (555) 123-4567"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  required
-                />
-                <FieldDescription>
-                  Enter your phone number with country code
-                </FieldDescription>
-              </Field>
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Send OTP
-              </Button>
-            </FieldGroup>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone Number</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="+1 (555) 123-4567"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                className="text-center"
+              />
+              <p className="text-xs text-muted-foreground text-center">
+                Enter your phone number with country code
+              </p>
+            </div>
+            <Button type="submit" className="w-full" disabled={loading} size="lg">
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Send Verification Code
+            </Button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOTP} className="space-y-4">
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="otp">Verification Code</FieldLabel>
+            <div className="space-y-2">
+              <Label htmlFor="otp" className="text-center block">Verification Code</Label>
+              <div className="flex justify-center">
                 <InputOTP 
                   maxLength={6} 
                   value={otp}
@@ -177,7 +178,7 @@ export function PhoneAuth({ className, onSuccess }: PhoneAuthProps) {
                   id="otp" 
                   required
                 >
-                  <InputOTPGroup className="gap-2.5 *:data-[slot=input-otp-slot]:rounded-md *:data-[slot=input-otp-slot]:border">
+                  <InputOTPGroup>
                     <InputOTPSlot index={0} />
                     <InputOTPSlot index={1} />
                     <InputOTPSlot index={2} />
@@ -186,36 +187,54 @@ export function PhoneAuth({ className, onSuccess }: PhoneAuthProps) {
                     <InputOTPSlot index={5} />
                   </InputOTPGroup>
                 </InputOTP>
-                <FieldDescription>
-                  Enter the 6-digit code sent to your phone
-                </FieldDescription>
-              </Field>
-              <div className="space-y-2">
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Verify & Sign In
-                </Button>
-                <div className="flex justify-between text-sm">
-                  <button
-                    type="button"
-                    onClick={handleBackToPhone}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    ← Change phone number
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResendOTP}
-                    className="text-muted-foreground hover:text-foreground"
-                    disabled={loading}
-                  >
-                    Resend code
-                  </button>
-                </div>
               </div>
-            </FieldGroup>
+              <p className="text-xs text-muted-foreground text-center">
+                Enter the 6-digit code sent to your phone
+              </p>
+            </div>
+            
+            <Button type="submit" className="w-full" disabled={loading} size="lg">
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Verify & {mode === "signup" ? "Create Account" : "Sign In"}
+            </Button>
+
+            <div className="flex justify-between text-sm">
+              <button
+                type="button"
+                onClick={handleBackToPhone}
+                className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+              >
+                ← Change phone number
+              </button>
+              <button
+                type="button"
+                onClick={handleResendOTP}
+                className="text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                disabled={loading}
+              >
+                Resend code
+              </button>
+            </div>
           </form>
         )}
+
+        <div className="text-center text-sm text-muted-foreground">
+          {mode === "signup" ? (
+            <p>
+              Already have an account?{" "}
+              <Link href="/auth/sign-in" className="text-primary hover:underline">
+                Sign in
+              </Link>
+            </p>
+          ) : (
+            <p>
+              Don&apos;t have an account?{" "}
+              <Link href="/auth/sign-up" className="text-primary hover:underline">
+                Sign up
+              </Link>
+            </p>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

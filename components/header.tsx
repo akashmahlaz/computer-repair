@@ -84,7 +84,7 @@ export function Header() {
                   <Button variant="ghost" size="sm" className="gap-2">
                     <User className="w-4 h-4" />
                     <span className="hidden sm:inline">
-                      {session.user.name || session.user.phone}
+                      {session.user.name || session.user.email}
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
@@ -115,7 +115,7 @@ export function Header() {
                       Settings
                     </Link>
                   </DropdownMenuItem>
-                  {session.user.role === "admin" && (
+                  {(session.user as { role?: string }).role === "admin" && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>

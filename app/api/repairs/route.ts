@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import connectDB from "@/lib/mongodb"
-import { Repair } from "@/lib/models"
+import { RepairRequest } from "@/lib/models"
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const repairNumber = `RPR-${Date.now()}`
 
     // Create repair request
-    const repair = new Repair({
+    const repair = new RepairRequest({
       ...repairData,
       repairNumber,
       userId: session.user.id,
@@ -82,13 +82,13 @@ export async function GET(req: NextRequest) {
       query.status = status
     }
 
-    const repairs = await Repair.find(query)
+    const repairs = await RepairRequest.find(query)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean()
 
-    const total = await Repair.countDocuments(query)
+    const total = await RepairRequest.countDocuments(query)
 
     return NextResponse.json({
       repairs,

@@ -142,11 +142,11 @@ export default function RepairRequestPage() {
       // Create repair request
       const repairData = {
         ...formData,
-        userId: session.user.id,
+        userId: session.user!.id,
         customerInfo: {
-          name: session.user.name || "",
-          phone: session.user.phone,
-          email: session.user.email || ""
+          name: session.user!.name || "",
+          phone: "",
+          email: session.user!.email || ""
         },
         images: imageUrls,
         status: "pending",

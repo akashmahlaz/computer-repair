@@ -12,7 +12,8 @@ import {
   Shield,
   Wrench,
   Zap,
-  ArrowRight
+  ArrowRight,
+  User
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"

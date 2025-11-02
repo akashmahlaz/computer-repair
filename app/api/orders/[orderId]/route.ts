@@ -5,7 +5,7 @@ import { Order } from "@/lib/models"
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
     const session = await auth()
@@ -14,10 +14,12 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const { orderId } = await params
+
     await connectDB()
 
     const order = await Order.findOne({
-      _id: params.orderId,
+      _id: orderId,
       userId: session.user.id
     }).lean()
 
@@ -35,7 +37,7 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { orderId: string } }
+  { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
     const session = await auth()
@@ -44,6 +46,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
+    const { orderId } = await params
     const updates = await req.json()
 
     await connectDB()
@@ -55,7 +58,7 @@ export async function PATCH(
 
     const order = await Order.findOneAndUpdate(
       {
-        _id: params.orderId,
+        _id: orderId,
         userId: session.user.id
       },
       {
