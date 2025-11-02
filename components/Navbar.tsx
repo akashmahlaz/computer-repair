@@ -195,8 +195,8 @@ export function Navbar() {
             )}
 
             {/* Emergency Repair Button */}
-            <Button asChild className="hidden lg:inline-flex bg-red-600 hover:bg-red-700">
-              <Link href="/emergency-repair" className="gap-2">
+            <Button asChild className="hidden lg:inline-flex bg-red-600 rounded-4xl p-6 text-white hover:bg-red-700">
+              <Link href="tel:+919915478886" className="gap-2">
                 <Phone className="w-4 h-4" />
                 Emergency Repair
               </Link>
@@ -235,8 +235,8 @@ export function Navbar() {
                 </Link>
               </Button>
             )}
-            <Button asChild className="w-full bg-red-600 hover:bg-red-700">
-              <Link href="/emergency-repair" className="gap-2">
+            <Button asChild className="w-1/2 p-6 rounded-4xl bg-red-600 hover:bg-red-700">
+              <Link href="tel:+919915478886" className="gap-2">
                 <Phone className="w-4 h-4" />
                 Emergency Repair
               </Link>

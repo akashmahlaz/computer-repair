@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight, Zap, Wrench, ShoppingCart, Star } from "lucide-react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import Image from "next/image"
 
 export function Hero() {
   return (
@@ -74,12 +75,13 @@ export function Hero() {
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl overflow-hidden">
               {/* Placeholder for hero image */}
               <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-                <div className="text-center space-y-4">
-                  <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto">
-                    <Wrench className="w-12 h-12 text-primary-foreground" />
-                  </div>
-                  <p className="text-muted-foreground">Hero Image Coming Soon</p>
-                </div>
+                <Image
+                  src="/computer-repair-technician-working-on-laptop.png" 
+                  alt="Computer repair technician working on laptop" 
+                  className="w-full h-full object-cover rounded-2xl"
+                  width={100}
+                  height={100}
+                />
               </div>
             </div>
             
