@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Product from "../lib/models";
+import { Product } from "../lib/models";
 
 const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/computer-repair-shop";
 
@@ -53,8 +53,12 @@ const sampleProducts = [
     status: "active",
     featured: true,
     trending: true,
-    seoTitle: "MacBook Pro 16\" M3 Max - Ultimate Pro Laptop for Creators",
-    seoDescription: "Experience unprecedented performance with MacBook Pro 16\" featuring M3 Max chip. Perfect for video editing, 3D rendering, and professional work."
+    seo: {
+      title: "MacBook Pro 16\" M3 Max - Ultimate Pro Laptop for Creators",
+      description: "Experience unprecedented performance with MacBook Pro 16\" featuring M3 Max chip. Perfect for video editing, 3D rendering, and professional work.",
+      keywords: ["MacBook", "M3 Max", "Apple", "Pro Laptop", "Video Editing"],
+      slug: "macbook-pro-16-m3-max"
+    }
   },
   {
     name: "Dell XPS 15 9530 Developer Edition",
@@ -101,8 +105,12 @@ const sampleProducts = [
     status: "active",
     featured: true,
     trending: false,
-    seoTitle: "Dell XPS 15 9530 Developer Edition - Linux Laptop with RTX 4070",
-    seoDescription: "Professional developer laptop with Ubuntu, Intel i9, RTX 4070, and stunning OLED display. Perfect for coding and creative work."
+    seo: {
+      title: "Dell XPS 15 9530 Developer Edition - Linux Laptop with RTX 4070",
+      description: "Professional developer laptop with Ubuntu, Intel i9, RTX 4070, and stunning OLED display. Perfect for coding and creative work.",
+      keywords: ["Dell", "XPS", "Developer", "Linux", "Ubuntu"],
+      slug: "dell-xps-15-9530-developer"
+    }
   },
   {
     name: "ASUS ROG Strix G16 Gaming Laptop",
@@ -149,8 +157,12 @@ const sampleProducts = [
     status: "active",
     featured: true,
     trending: true,
-    seoTitle: "ASUS ROG Strix G16 Gaming Laptop - RTX 4080, 240Hz Display",
-    seoDescription: "Ultimate gaming laptop with Intel i9-14900HX, RTX 4080, and 240Hz QHD+ display. Dominate games and content creation."
+    seo: {
+      title: "ASUS ROG Strix G16 Gaming Laptop - RTX 4080, 240Hz Display",
+      description: "Ultimate gaming laptop with Intel i9-14900HX, RTX 4080, and 240Hz QHD+ display. Dominate games and content creation.",
+      keywords: ["ASUS", "ROG", "Gaming", "RTX 4080", "240Hz"],
+      slug: "asus-rog-strix-g16-gaming"
+    }
   },
   {
     name: "Lenovo ThinkPad X1 Carbon Gen 11",
@@ -195,7 +207,13 @@ const sampleProducts = [
     tags: ["Lenovo", "ThinkPad", "Business", "Lightweight", "OLED", "Professional"],
     status: "active",
     featured: true,
-    trending: false
+    trending: false,
+    seo: {
+      title: "Lenovo ThinkPad X1 Carbon Gen 11 - Ultra-Lightweight Business Laptop",
+      description: "Ultimate business laptop with 2.8K OLED, Intel i7, legendary keyboard. Perfect for professionals.",
+      keywords: ["Lenovo", "ThinkPad", "Business", "Lightweight"],
+      slug: "lenovo-thinkpad-x1-carbon-gen11"
+    }
   },
   {
     name: "HP Envy 34 All-in-One Desktop",
@@ -240,7 +258,13 @@ const sampleProducts = [
     tags: ["HP", "Envy", "All-in-One", "5K", "Curved", "Desktop", "Creative"],
     status: "active",
     featured: true,
-    trending: false
+    trending: false,
+    seo: {
+      title: "HP Envy 34 All-in-One Desktop - 5K Curved Display",
+      description: "Stunning all-in-one with 34\" 5K curved display, Intel i9, RTX 3060. Perfect for creative work.",
+      keywords: ["HP", "Envy", "All-in-One", "5K", "Desktop"],
+      slug: "hp-envy-34-aio-desktop"
+    }
   },
   {
     name: "Microsoft Surface Laptop Studio 2",
@@ -285,7 +309,13 @@ const sampleProducts = [
     tags: ["Microsoft", "Surface", "2-in-1", "Touchscreen", "Creator", "Pen Support"],
     status: "active",
     featured: true,
-    trending: true
+    trending: true,
+    seo: {
+      title: "Microsoft Surface Laptop Studio 2 - Versatile Creator Laptop",
+      description: "Transform from laptop to studio to tablet. RTX 4060, 120Hz PixelSense display, pen support.",
+      keywords: ["Microsoft", "Surface", "2-in-1", "Creator", "Touchscreen"],
+      slug: "microsoft-surface-laptop-studio-2"
+    }
   },
   {
     name: "MSI Creator Z16P Professional Laptop",
@@ -329,7 +359,13 @@ const sampleProducts = [
     tags: ["MSI", "Creator", "Mini LED", "DCI-P3", "Professional", "Content Creation"],
     status: "active",
     featured: false,
-    trending: true
+    trending: true,
+    seo: {
+      title: "MSI Creator Z16P - Professional Creator Laptop with Mini LED",
+      description: "Built for creators with Mini LED display, 100% DCI-P3, RTX 4070 Studio, accurate colors.",
+      keywords: ["MSI", "Creator", "Mini LED", "DCI-P3", "Professional"],
+      slug: "msi-creator-z16p-professional"
+    }
   },
   {
     name: "Acer Predator Orion 7000 Gaming Desktop",
@@ -373,7 +409,13 @@ const sampleProducts = [
     tags: ["Acer", "Predator", "Gaming", "RTX 4090", "Desktop", "Extreme", "4K Gaming"],
     status: "active",
     featured: false,
-    trending: true
+    trending: true,
+    seo: {
+      title: "Acer Predator Orion 7000 - Extreme Gaming Desktop with RTX 4090",
+      description: "Dominate with Intel i9-14900K, RTX 4090, liquid cooling. Ultimate 4K gaming performance.",
+      keywords: ["Acer", "Predator", "Gaming", "RTX 4090", "Desktop"],
+      slug: "acer-predator-orion-7000-gaming"
+    }
   }
 ];
 
