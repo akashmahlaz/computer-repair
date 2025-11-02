@@ -1,6 +1,6 @@
 "use client"
 
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth.client"
 import { redirect } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -71,9 +71,9 @@ const recentRepairs = [
 ]
 
 export default function DashboardPage() {
-  const { data: session, status } = useSession()
+  const { data: session, isPending } = useSession()
 
-  if (status === "loading") {
+  if (isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -82,7 +82,7 @@ export default function DashboardPage() {
   }
 
   if (!session?.user) {
-    redirect("/auth/sign-in")
+    redirect("/sign-in")
   }
 
   const getStatusColor = (status: string): "default" | "secondary" | "outline" | "destructive" => {

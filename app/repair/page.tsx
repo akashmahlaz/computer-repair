@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth.client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -72,7 +72,7 @@ export default function RepairRequestPage() {
   const [formData, setFormData] = useState({
     deviceType: "",
     brand: "",
-    model: "",
+    deviceModel: "",
     issueCategory: "",
     issueDescription: "",
     urgency: "medium",
@@ -213,8 +213,8 @@ export default function RepairRequestPage() {
                     <Input
                       id="model"
                       placeholder="e.g., Dell Inspiron 15 3000, MacBook Pro 13-inch"
-                      value={formData.model}
-                      onChange={(e) => handleInputChange("model", e.target.value)}
+                      value={formData.deviceModel}
+                      onChange={(e) => handleInputChange("deviceModel", e.target.value)}
                     />
                   </div>
                 </CardContent>

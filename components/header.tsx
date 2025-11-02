@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useSession, signOut } from "next-auth/react"
+import { useSession, signOut } from "@/lib/auth.client"
 import Link from "next/link"
 import { 
   Menu, 
@@ -29,7 +29,7 @@ import { useCartStore } from "@/store/cart"
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
-  const { data: session } = useSession()
+  const { data: session, isPending } = useSession()
   const { itemCount } = useCartStore()
 
   return (
@@ -115,7 +115,7 @@ export function Header() {
                       Settings
                     </Link>
                   </DropdownMenuItem>
-                  {(session.user as { role?: string }).role === "admin" && (
+                  {(session.user as any).role === "admin" && (
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem asChild>
@@ -135,7 +135,7 @@ export function Header() {
               </DropdownMenu>
             ) : (
               <Button asChild className="hidden sm:inline-flex">
-                <Link href="/auth/sign-in" className="gap-2">
+                <Link href="/sign-in" className="gap-2">
                   <LogIn className="w-4 h-4" />
                   Sign In
                 </Link>
@@ -177,7 +177,7 @@ export function Header() {
             </Link>
             {!session?.user && (
               <Button asChild className="w-full">
-                <Link href="/auth/sign-in" className="gap-2">
+                <Link href="/sign-in" className="gap-2">
                   <LogIn className="w-4 h-4" />
                   Sign In
                 </Link>

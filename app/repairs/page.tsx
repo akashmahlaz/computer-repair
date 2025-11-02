@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth.client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -32,7 +32,7 @@ interface Repair {
   repairNumber: string
   deviceType: string
   brand: string
-  model: string
+  deviceModel: string
   status: string
   urgency: string
   estimatedCost: number | null
@@ -110,7 +110,7 @@ export default function RepairsPage() {
     repair.repairNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
     repair.deviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
     repair.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    repair.model.toLowerCase().includes(searchTerm.toLowerCase())
+    repair.deviceModel.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   if (loading) {
@@ -216,7 +216,9 @@ export default function RepairsPage() {
                         </Badge>
                       </div>
                       <p className="text-muted-foreground">
-                        {repair.brand} {repair.model} ({repair.deviceType})
+                                              <div>
+                        {repair.brand} {repair.deviceModel} ({repair.deviceType})
+                      </div>
                       </p>
                     </div>
                     <div className="text-right">

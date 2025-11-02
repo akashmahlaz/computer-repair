@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { useSession } from "next-auth/react"
+import { useSession } from "@/lib/auth.client"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -35,7 +35,7 @@ const sampleRepairDetail = {
   ticketNumber: "SR123456",
   deviceType: "Laptop",
   brand: "Dell",
-  model: "XPS 13 9310",
+  deviceModel: "XPS 13 9310",
   serialNumber: "DL123456789",
   issueDescription: "Screen flickering and won't turn on sometimes. Started happening after a Windows update last week. Also noticed the battery doesn't hold charge as well as before.",
   status: "in-progress",
@@ -204,7 +204,7 @@ export default function RepairDetailPage() {
               )}
             </div>
             <p className="text-muted-foreground">
-              {repair.brand} {repair.model} • Received {new Date(repair.dateReceived).toLocaleDateString()}
+              {repair.brand} {repair.deviceModel} • Received {new Date(repair.dateReceived).toLocaleDateString()}
             </p>
           </div>
         </div>
@@ -278,7 +278,7 @@ export default function RepairDetailPage() {
                       </div>
                       <div>
                         <span className="text-sm font-medium text-muted-foreground">Brand & Model</span>
-                        <p>{repair.brand} {repair.model}</p>
+                        <p>{repair.brand} {repair.deviceModel}</p>
                       </div>
                       <div>
                         <span className="text-sm font-medium text-muted-foreground">Serial Number</span>

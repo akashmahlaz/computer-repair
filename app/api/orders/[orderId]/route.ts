@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { auth } from "@/lib/auth"
+import { auth } from "@/lib/auth.config"
 import connectDB from "@/lib/mongodb"
 import { Order } from "@/lib/models"
 
@@ -8,7 +8,9 @@ export async function GET(
   { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const session = await auth()
+    const session = await auth.api.getSession({
+      headers: req.headers,
+    })
     
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
@@ -40,7 +42,9 @@ export async function PATCH(
   { params }: { params: Promise<{ orderId: string }> }
 ) {
   try {
-    const session = await auth()
+    const session = await auth.api.getSession({
+      headers: req.headers,
+    })
     
     if (!session?.user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })

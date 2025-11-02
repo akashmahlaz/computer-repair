@@ -2,7 +2,7 @@ import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton,
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { redirect } from "next/navigation"
-import { auth } from "@/lib/auth"
+import { auth } from "@/lib/auth.config"
 import { 
   LayoutDashboard, 
   Package, 
@@ -20,11 +20,18 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode
 }) {
-  const session = await auth()
+  const session = await auth.api.getSession({
+    headers: await Promise.resolve(new Headers()),
+  })
   
-  // For now, check if user exists. In production, you'd check for admin role
+  // Check for admin role
   if (!session?.user) {
-    redirect("/auth/sign-in")
+    redirect("/sign-in")
+  }
+
+  const user = session.user as any
+  if (user.role !== "admin") {
+    redirect("/")
   }
 
   const sidebarItems = [

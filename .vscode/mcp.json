@@ -1,11 +1,17 @@
 {
-  "servers": {
-    "shadcn": {
-      "command": "npx",
-      "args": [
-        "shadcn@latest",
-        "mcp"
-      ]
-    }
-  }
+	"servers": {
+		"shadcn": {
+			"command": "npx",
+			"args": [
+				"shadcn@latest",
+				"mcp"
+			],
+			"type": "stdio"
+		},
+		"my-mcp-server-5fbb39be": {
+			"url": "https://mcp.chonkie.ai/better-auth/better-auth-builder/mcp",
+			"type": "http"
+		}
+	},
+	"inputs": []
 }

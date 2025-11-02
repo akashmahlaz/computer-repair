@@ -194,7 +194,7 @@ export interface IRepairRequest extends Document {
   userId: string
   deviceType: string
   brand: string
-  model: string
+  deviceModel: string
   issueDescription: string
   images?: string[]
   status: "received" | "diagnosed" | "waiting-approval" | "in-progress" | "completed" | "delivered" | "cancelled"
@@ -223,7 +223,7 @@ const repairRequestSchema = new Schema<IRepairRequest>({
   userId: { type: String, required: true },
   deviceType: { type: String, required: true },
   brand: { type: String, required: true },
-  model: { type: String, required: true },
+  deviceModel: { type: String, required: true },
   issueDescription: { type: String, required: true },
   images: [{ type: String }],
   status: { 
