@@ -82,7 +82,7 @@ const productSchema = new Schema<IProduct>({
   description: { type: String, required: true },
   brand: { type: String, required: true },
   category: { type: String, required: true },
-  subcategory: { type: String },
+   subcategory: { type: String },
   price: { type: Number, required: true },
   comparePrice: { type: Number },
   stock: { type: Number, required: true, default: 0 },
