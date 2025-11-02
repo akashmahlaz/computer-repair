@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import connectToDatabase from "@/lib/mongodb";
 import { Product } from "@/lib/models";
+import { auth } from "@/lib/auth.config";
 
 export async function GET(request: Request) {
   try {
@@ -13,10 +14,20 @@ export async function GET(request: Request) {
     const maxPrice = searchParams.get("maxPrice");
     const inStock = searchParams.get("inStock");
     const featured = searchParams.get("featured");
+    const trending = searchParams.get("trending");
     const search = searchParams.get("search");
+    const status = searchParams.get("status") || "active";
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "20");
+    const skip = (page - 1) * limit;
 
     // Build query
     const query: any = {};
+
+    // Only show active products for public, all for admin
+    if (status) {
+      query.status = status;
+    }
 
     if (category && category !== "all") {
       query.category = category;
@@ -40,20 +51,77 @@ export async function GET(request: Request) {
       query.featured = true;
     }
 
+    if (trending === "true") {
+      query.trending = true;
+    }
+
     if (search) {
       query.$or = [
         { name: { $regex: search, $options: "i" } },
         { description: { $regex: search, $options: "i" } },
+        { tags: { $in: [new RegExp(search, "i")] } },
       ];
     }
 
-    const products = await Product.find(query).sort({ createdAt: -1 });
+    const total = await Product.countDocuments(query);
+    const products = await Product.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
 
-    return NextResponse.json({ products, count: products.length });
+    return NextResponse.json({ 
+      products, 
+      count: products.length,
+      total,
+      page,
+      totalPages: Math.ceil(total / limit)
+    });
   } catch (error) {
     console.error("Error fetching products:", error);
     return NextResponse.json(
       { error: "Failed to fetch products" },
+      { status: 500 }
+    );
+  }
+}
+
+// Create new product (Admin only)
+export async function POST(request: Request) {
+  try {
+    await connectToDatabase();
+
+    // Check authentication
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    });
+
+    if (!session?.user || (session.user as any).role !== "admin") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+
+    // Generate slug from name if not provided
+    if (!body.slug) {
+      body.slug = body.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+    }
+
+    // Set SEO slug
+    if (!body.seo) {
+      body.seo = {};
+    }
+    body.seo.slug = body.slug;
+
+    const product = await Product.create(body);
+
+    return NextResponse.json({ product }, { status: 201 });
+  } catch (error: any) {
+    console.error("Error creating product:", error);
+    return NextResponse.json(
+      { error: error.message || "Failed to create product" },
       { status: 500 }
     );
   }

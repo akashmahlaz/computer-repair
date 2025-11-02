@@ -13,7 +13,13 @@ import {
   Wrench, 
   LogOut,
   LogIn,
-  Phone
+  Phone,
+  LayoutDashboard,
+  Users,
+  BarChart3,
+  Tags,
+  FolderTree,
+  ShieldCheck
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,13 +33,17 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { useCartStore } from "@/store/cart"
 
-export function Header() {
+export function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const { data: session, isPending } = useSession()
   const { itemCount } = useCartStore()
 
+  // Type-safe role check
+  const user = session?.user as { role?: string } | undefined
+  const isAdmin = user?.role === "admin"
+
   return (
-    <header className="sticky top-0 w-full z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b border-border">
+    <header className="fixed rounded-4xl mt-4 border border-gray-300 top-0 w-full z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -41,7 +51,7 @@ export function Header() {
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-lg">🔧</span>
             </div>
-            <span className="font-bold text-xl text-foreground hidden sm:inline">
+            <span className="font-bold text-sm text-foreground hidden sm:inline">
               Sunny&apos;s Computer Repair
             </span>
           </Link>
@@ -115,17 +125,59 @@ export function Header() {
                       Settings
                     </Link>
                   </DropdownMenuItem>
-                  {(session.user as any).role === "admin" && (
+                  
+                  {isAdmin && (
                     <>
                       <DropdownMenuSeparator />
+                      <DropdownMenuLabel className="flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4" />
+                        Admin Functions
+                      </DropdownMenuLabel>
                       <DropdownMenuItem asChild>
                         <Link href="/admin" className="flex items-center gap-2">
-                          <Settings className="w-4 h-4" />
-                          Admin Panel
+                          <LayoutDashboard className="w-4 h-4" />
+                          Admin Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/products" className="flex items-center gap-2">
+                          <Package className="w-4 h-4" />
+                          Manage Products
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/brands" className="flex items-center gap-2">
+                          <Tags className="w-4 h-4" />
+                          Manage Brands
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/categories" className="flex items-center gap-2">
+                          <FolderTree className="w-4 h-4" />
+                          Manage Categories
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/repairs" className="flex items-center gap-2">
+                          <Wrench className="w-4 h-4" />
+                          Manage Repairs
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/customers" className="flex items-center gap-2">
+                          <Users className="w-4 h-4" />
+                          Manage Customers
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin/analytics" className="flex items-center gap-2">
+                          <BarChart3 className="w-4 h-4" />
+                          Analytics
                         </Link>
                       </DropdownMenuItem>
                     </>
                   )}
+                  
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => signOut()} className="flex items-center gap-2">
                     <LogOut className="w-4 h-4" />

@@ -1,8 +1,5 @@
 import { Sidebar, SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/components/ui/sidebar"
-import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { redirect } from "next/navigation"
-import { auth } from "@/lib/auth.config"
 import { 
   LayoutDashboard, 
   Package, 
@@ -11,29 +8,16 @@ import {
   Users, 
   BarChart3, 
   Settings,
-  LogOut
+  Tags,
+  FolderTree
 } from "lucide-react"
 import Link from "next/link"
 
-export default async function AdminLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const session = await auth.api.getSession({
-    headers: await Promise.resolve(new Headers()),
-  })
-  
-  // Check for admin role
-  if (!session?.user) {
-    redirect("/sign-in")
-  }
-
-  const user = session.user as any
-  if (user.role !== "admin") {
-    redirect("/")
-  }
-
   const sidebarItems = [
     {
       title: "Dashboard",
@@ -44,6 +28,16 @@ export default async function AdminLayout({
       title: "Products",
       icon: Package,
       url: "/admin/products",
+    },
+    {
+      title: "Brands",
+      icon: Tags,
+      url: "/admin/brands",
+    },
+    {
+      title: "Categories",
+      icon: FolderTree,
+      url: "/admin/categories",
     },
     {
       title: "Orders",
@@ -82,7 +76,7 @@ export default async function AdminLayout({
                 <Wrench className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold">Sunny's CSR</h2>
+                <h2 className="text-lg font-semibold">Sunny&apos;s CSR</h2>
                 <Badge variant="secondary" className="text-xs">Admin Panel</Badge>
               </div>
             </div>
@@ -100,14 +94,6 @@ export default async function AdminLayout({
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-            <div className="mt-auto">
-              <form action="/api/auth/signout" method="post">
-                <Button variant="ghost" className="w-full justify-start" type="submit">
-                  <LogOut className="mr-2 h-4 w-4" />
-                  Sign Out
-                </Button>
-              </form>
-            </div>
           </SidebarContent>
         </Sidebar>
         

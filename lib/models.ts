@@ -48,6 +48,7 @@ const userSchema = new Schema<IUser>({
 export interface IProduct extends Document {
   _id: string
   name: string
+  slug: string
   description: string
   brand: string
   category: string
@@ -55,11 +56,17 @@ export interface IProduct extends Document {
   price: number
   comparePrice?: number
   stock: number
+  sku?: string
   images: string[]
+  videos?: string[]  // Video URLs (YouTube, Vimeo, or direct links)
   specifications: Record<string, string>
   features: string[]
   tags: string[]
+  rating?: number
+  reviewCount?: number
   status: "active" | "inactive" | "discontinued"
+  featured: boolean
+  trending: boolean
   seo: {
     slug: string
     metaTitle?: string
@@ -71,6 +78,7 @@ export interface IProduct extends Document {
 
 const productSchema = new Schema<IProduct>({
   name: { type: String, required: true },
+  slug: { type: String, required: true, unique: true },
   description: { type: String, required: true },
   brand: { type: String, required: true },
   category: { type: String, required: true },
@@ -78,17 +86,23 @@ const productSchema = new Schema<IProduct>({
   price: { type: Number, required: true },
   comparePrice: { type: Number },
   stock: { type: Number, required: true, default: 0 },
+  sku: { type: String },
   images: [{ type: String }],
-  specifications: { type: Schema.Types.Mixed, default: {} },
+  videos: [{ type: String }],
+  specifications: { type: Map, of: String, default: {} },
   features: [{ type: String }],
   tags: [{ type: String }],
+  rating: { type: Number, min: 0, max: 5 },
+  reviewCount: { type: Number, default: 0 },
   status: { 
     type: String, 
     enum: ["active", "inactive", "discontinued"], 
     default: "active" 
   },
+  featured: { type: Boolean, default: false },
+  trending: { type: Boolean, default: false },
   seo: {
-    slug: { type: String, unique: true },
+    slug: { type: String, required: true },
     metaTitle: { type: String },
     metaDescription: { type: String }
   }
