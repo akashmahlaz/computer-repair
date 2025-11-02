@@ -5,7 +5,7 @@ import { auth } from "./lib/auth.config";
 // Use Node.js runtime instead of Edge for Better Auth compatibility
 export const runtime = "nodejs";
 
-export async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   // Check if accessing admin routes
   if (request.nextUrl.pathname.startsWith("/admin")) {
     try {

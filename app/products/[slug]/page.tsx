@@ -105,15 +105,26 @@ export default function ProductDetailPage() {
   const handleAddToCart = () => {
     if (!product) return
     
-    addItem({
-      id: product._id,
-      name: product.name,
-      price: product.price,
-      image: product.images[0] || "/placeholder.jpg",
-      brand: product.brand,
-      category: product.category,
-      quantity
-    })
+    // Add the product with quantity
+    const existingItem = useCartStore.getState().getItem(product._id)
+    
+    if (existingItem) {
+      // Update quantity if item exists
+      useCartStore.getState().updateQuantity(product._id, existingItem.quantity + quantity)
+    } else {
+      // Add new item with initial quantity
+      for (let i = 0; i < quantity; i++) {
+        addItem({
+          id: product._id,
+          name: product.name,
+          price: product.price,
+          image: product.images[0] || "/placeholder.jpg",
+          brand: product.brand,
+          category: product.category
+        })
+      }
+    }
+    
     toast.success(`${quantity} x ${product.name} added to cart!`)
   }
 
