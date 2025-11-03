@@ -14,5 +14,6 @@ export type { ProgressProps } from "./progress"
 export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./Table"
 export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "./Dialog"
 export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from "./DropdownMenu"
+export { Separator } from "./Separator"
 
 

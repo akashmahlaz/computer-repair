@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Input } from "@/components/mobile"
+import { Select } from "@/components/mobile"
+import type { SelectOption } from "@/components/mobile"
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/mobile"
+import { Dialog } from "@/components/mobile"
 import { 
   Search, 
   Filter, 
@@ -86,11 +87,15 @@ const orders = [
 const orderStatuses = ["All", "pending", "processing", "shipped", "completed", "cancelled"]
 const paymentStatuses = ["All", "pending", "paid", "failed", "refunded"]
 
+const orderStatusOptions: SelectOption[] = orderStatuses.map(status => ({ value: status, label: status }))
+const paymentStatusOptions: SelectOption[] = paymentStatuses.map(status => ({ value: status, label: status }))
+
 export default function AdminOrders() {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("All")
   const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("All")
   const [selectedOrder, setSelectedOrder] = useState<typeof orders[0] | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
@@ -134,7 +139,7 @@ export default function AdminOrders() {
       case "completed":
         return "default"
       case "cancelled":
-        return "destructive"
+        return "danger"
       default:
         return "outline"
     }
@@ -222,26 +227,18 @@ export default function AdminOrders() {
             </div>
             <div className="flex items-center space-x-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {orderStatuses.map(status => (
-                    <SelectItem key={status} value={status}>{status}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={selectedPaymentStatus} onValueChange={setSelectedPaymentStatus}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {paymentStatuses.map(status => (
-                    <SelectItem key={status} value={status}>{status}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Select 
+                value={selectedStatus} 
+                onChange={setSelectedStatus}
+                options={orderStatusOptions}
+                className="w-[140px]"
+              />
+              <Select 
+                value={selectedPaymentStatus} 
+                onChange={setSelectedPaymentStatus}
+                options={paymentStatusOptions}
+                className="w-[140px]"
+              />
             </div>
           </div>
         </CardContent>
@@ -287,7 +284,7 @@ export default function AdminOrders() {
                   <p className="font-medium">${order.total}</p>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={getStatusColor(order.status) as any} className="flex items-center w-fit">
+                  <Badge variant={getStatusColor(order.status)} className="flex items-center w-fit">
                     {getStatusIcon(order.status)}
                     <span className="ml-1 capitalize">{order.status}</span>
                   </Badge>
@@ -303,77 +300,81 @@ export default function AdminOrders() {
                   </p>
                 </TableCell>
                 <TableCell className="text-right">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button variant="ghost" size="sm" onClick={() => setSelectedOrder(order)}>
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-[500px]">
-                      <DialogHeader>
-                        <DialogTitle>Order Details</DialogTitle>
-                        <DialogDescription>
-                          Complete information for order {selectedOrder?.orderNumber}
-                        </DialogDescription>
-                      </DialogHeader>
-                      {selectedOrder && (
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <p className="text-sm font-medium">Customer</p>
-                              <p className="text-sm text-muted-foreground">{selectedOrder.customer.name}</p>
-                              <p className="text-sm text-muted-foreground">{selectedOrder.customer.email}</p>
-                              <p className="text-sm text-muted-foreground">{selectedOrder.customer.phone}</p>
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium">Order Info</p>
-                              <p className="text-sm text-muted-foreground">
-                                Status: <Badge variant={getStatusColor(selectedOrder.status) as any}>{selectedOrder.status}</Badge>
-                              </p>
-                              <p className="text-sm text-muted-foreground">
-                                Payment: <Badge variant={selectedOrder.paymentStatus === "paid" ? "default" : "secondary"}>{selectedOrder.paymentStatus}</Badge>
-                              </p>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm font-medium mb-2">Items</p>
-                            <div className="border rounded-lg p-3">
-                              {selectedOrder.items.map((item, index) => (
-                                <div key={index} className="flex justify-between">
-                                  <span className="text-sm">{item.name} x{item.quantity}</span>
-                                  <span className="text-sm font-medium">${item.price}</span>
-                                </div>
-                              ))}
-                              <hr className="my-2" />
-                              <div className="flex justify-between font-medium">
-                                <span>Total</span>
-                                <span>${selectedOrder.total}</span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <p className="text-sm font-medium">Shipping Address</p>
-                            <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress}</p>
-                          </div>
-                          
-                          {selectedOrder.trackingNumber && (
-                            <div>
-                              <p className="text-sm font-medium">Tracking Number</p>
-                              <p className="text-sm font-mono text-muted-foreground">{selectedOrder.trackingNumber}</p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </DialogContent>
-                  </Dialog>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => {
+                      setSelectedOrder(order)
+                      setIsDialogOpen(true)
+                    }}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </Card>
+
+      {/* Order Details Dialog */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        {selectedOrder && (
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-lg font-semibold">Order Details</h3>
+              <p className="text-sm text-muted-foreground">Complete information for order {selectedOrder.orderNumber}</p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm font-medium">Customer</p>
+                <p className="text-sm text-muted-foreground">{selectedOrder.customer.name}</p>
+                <p className="text-sm text-muted-foreground">{selectedOrder.customer.email}</p>
+                <p className="text-sm text-muted-foreground">{selectedOrder.customer.phone}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium">Order Info</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                  Status: <Badge variant={getStatusColor(selectedOrder.status)}>{selectedOrder.status}</Badge>
+                </p>
+                <p className="text-sm text-muted-foreground flex items-center gap-2">
+                  Payment: <Badge variant={selectedOrder.paymentStatus === "paid" ? "default" : "secondary"}>{selectedOrder.paymentStatus}</Badge>
+                </p>
+              </div>
+            </div>
+            
+            <div>
+              <p className="text-sm font-medium mb-2">Items</p>
+              <div className="border rounded-lg p-3">
+                {selectedOrder.items.map((item, index) => (
+                  <div key={index} className="flex justify-between">
+                    <span className="text-sm">{item.name} x{item.quantity}</span>
+                    <span className="text-sm font-medium">${item.price}</span>
+                  </div>
+                ))}
+                <hr className="my-2" />
+                <div className="flex justify-between font-medium">
+                  <span>Total</span>
+                  <span>${selectedOrder.total}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <p className="text-sm font-medium">Shipping Address</p>
+              <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress}</p>
+            </div>
+            
+            {selectedOrder.trackingNumber && (
+              <div>
+                <p className="text-sm font-medium">Tracking Number</p>
+                <p className="text-sm font-mono text-muted-foreground">{selectedOrder.trackingNumber}</p>
+              </div>
+            )}
+          </div>
+        )}
+      </Dialog>
     </div>
   )
 }

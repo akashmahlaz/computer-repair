@@ -3,11 +3,11 @@
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import { useSession } from "@/lib/auth.client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Separator } from "@/components/mobile"
+import { Progress } from "@/components/mobile"
 import { toast } from "react-hot-toast"
 import { 
   Package, 

@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/Navbar"
 import { Hero } from "@/components/hero"
+import { DynamicShowcase } from "@/components/dynamic-showcase"
 import { ProductShowcase } from "@/components/product-showcase"
 import { Services } from "@/components/services"
 import { Features } from "@/components/features"
@@ -11,8 +12,9 @@ export default function Home() {
     <main className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <ProductShowcase />
+      <DynamicShowcase />
       <Services />
+      <ProductShowcase />
       <Features />
       <CTA />
       <Footer />

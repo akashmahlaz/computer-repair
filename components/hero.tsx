@@ -70,18 +70,21 @@ export function Hero() {
             </div>
           </div>
 
-          {/* Right Visual */}
+          {/* Right Visual - Repair Service Photo */}
           <div className="relative h-96 md:h-[500px]">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-accent/20 rounded-2xl overflow-hidden">
-              {/* Placeholder for hero image */}
-              <div className="w-full h-full bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+            {/* Main Image with Overlay */}
+            <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl">
+              <div className="relative w-full h-full">
                 <Image
-                  src="/computer-repair-technician-working-on-laptop.png" 
-                  alt="Computer repair technician working on laptop" 
-                  className="w-full h-full object-cover rounded-2xl"
-                  width={100}
-                  height={100}
+                  src="/hero-repair-service.jpg" 
+                  alt="Professional computer repair technician fixing laptop" 
+                  fill
+                  className="object-cover"
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
                 />
+                {/* Gradient Overlay */}
+                <div className="absolute inset-0 bg-linear-to-br from-primary/10 to-accent/10"></div>
               </div>
             </div>
             

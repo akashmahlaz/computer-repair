@@ -1,15 +1,16 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Input } from "@/components/mobile"
+import { Label } from "@/components/mobile"
+import { Textarea } from "@/components/mobile"
+import { Select } from "@/components/mobile"
+import type { SelectOption } from "@/components/mobile"
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/mobile"
+import { Dialog } from "@/components/mobile"
 import { 
   Search, 
   Filter, 
@@ -117,11 +118,16 @@ const repairStatuses = ["All", "pending", "in-progress", "completed", "cancelled
 const priorities = ["All", "low", "medium", "high", "urgent"]
 const technicians = ["Unassigned", "Tech A", "Tech B", "Tech C"]
 
+const repairStatusOptions: SelectOption[] = repairStatuses.map(status => ({ value: status, label: status }))
+const priorityOptions: SelectOption[] = priorities.map(priority => ({ value: priority, label: priority }))
+const technicianOptions: SelectOption[] = technicians.map(tech => ({ value: tech, label: tech }))
+
 export default function AdminRepairs() {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedStatus, setSelectedStatus] = useState("All")
   const [selectedPriority, setSelectedPriority] = useState("All")
   const [selectedRepair, setSelectedRepair] = useState<typeof repairs[0] | null>(null)
+  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   const filteredRepairs = repairs.filter(repair => {
@@ -163,7 +169,7 @@ export default function AdminRepairs() {
       case "completed":
         return "default"
       case "cancelled":
-        return "destructive"
+        return "danger"
       default:
         return "outline"
     }
@@ -178,7 +184,7 @@ export default function AdminRepairs() {
       case "high":
         return "default"
       case "urgent":
-        return "destructive"
+        return "danger"
       default:
         return "outline"
     }
@@ -263,26 +269,18 @@ export default function AdminRepairs() {
             </div>
             <div className="flex items-center space-x-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {repairStatuses.map(status => (
-                    <SelectItem key={status} value={status}>{status}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger className="w-[140px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {priorities.map(priority => (
-                    <SelectItem key={priority} value={priority}>{priority}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Select 
+                value={selectedStatus} 
+                onChange={setSelectedStatus}
+                options={repairStatusOptions}
+                className="w-[140px]"
+              />
+              <Select 
+                value={selectedPriority} 
+                onChange={setSelectedPriority}
+                options={priorityOptions}
+                className="w-[140px]"
+              />
             </div>
           </div>
         </CardContent>
@@ -329,12 +327,12 @@ export default function AdminRepairs() {
                   <p className="font-medium">{repair.issue}</p>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={getPriorityColor(repair.priority) as any}>
+                  <Badge variant={getPriorityColor(repair.priority)}>
                     {repair.priority}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <Badge variant={getStatusColor(repair.status) as any} className="flex items-center w-fit">
+                  <Badge variant={getStatusColor(repair.status)} className="flex items-center w-fit">
                     {getStatusIcon(repair.status)}
                     <span className="ml-1 capitalize">{repair.status}</span>
                   </Badge>
@@ -360,22 +358,38 @@ export default function AdminRepairs() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end space-x-1">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => setSelectedRepair(repair)}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[600px]">
-                        <DialogHeader>
-                          <DialogTitle>Repair Details</DialogTitle>
-                          <DialogDescription>
-                            Complete information for repair {selectedRepair?.repairNumber}
-                          </DialogDescription>
-                        </DialogHeader>
-                        {selectedRepair && (
-                          <div className="space-y-4 max-h-[400px] overflow-y-auto">
-                            <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => {
+                        setSelectedRepair(repair)
+                        setIsViewDialogOpen(true)
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => {
+                        setSelectedRepair(repair)
+                        setIsEditDialogOpen(true)
+                      }}
+                    >
+                      <Edit className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      {/* View Repair Dialog */}
+      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
+        {selectedRepair && (
+          <div className="space-y-4 max-h-[400px] overflow-y-auto">
                               <div>
                                 <p className="text-sm font-medium">Customer Information</p>
                                 <div className="space-y-1">

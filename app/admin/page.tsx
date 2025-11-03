@@ -1,15 +1,15 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Progress } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Tabs } from "@/components/mobile"
 import { 
   BarChart3, 
   TrendingUp, 
   DollarSign, 
-  Package, 
   ShoppingCart, 
   Wrench, 
   Users, 
@@ -105,12 +105,14 @@ const recentRepairs = [
 ]
 
 export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState("orders")
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back! Here's what's happening at your store.</p>
+          <p className="text-muted-foreground">Welcome back! Here&apos;s what&apos;s happening at your store.</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline">Export Report</Button>
@@ -237,98 +239,105 @@ export default function AdminDashboard() {
       </div>
 
       {/* Recent Activity */}
-      <Tabs defaultValue="orders" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="orders">Recent Orders</TabsTrigger>
-          <TabsTrigger value="repairs">Recent Repairs</TabsTrigger>
-        </TabsList>
-        
-        <TabsContent value="orders">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Recent Orders</CardTitle>
-                <CardDescription>Latest customer orders and their status</CardDescription>
-              </div>
-              <Button variant="outline" asChild>
-                <Link href="/admin/orders">
-                  View All <ArrowUpRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentOrders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="space-y-1">
-                      <p className="font-medium">{order.id}</p>
-                      <p className="text-sm text-muted-foreground">{order.customer}</p>
-                      <p className="text-sm">{order.product}</p>
-                    </div>
-                    <div className="text-right space-y-1">
-                      <p className="font-medium">${order.amount}</p>
-                      <Badge variant={
-                        order.status === "completed" ? "default" : 
-                        order.status === "processing" ? "secondary" : "outline"
-                      }>
-                        {order.status}
-                      </Badge>
-                      <p className="text-xs text-muted-foreground">{order.date}</p>
-                    </div>
+      <Tabs
+        tabs={[
+          {
+            id: "orders",
+            label: "Recent Orders",
+            content: (
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Recent Orders</CardTitle>
+                    <CardDescription>Latest customer orders and their status</CardDescription>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-        
-        <TabsContent value="repairs">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Recent Repairs</CardTitle>
-                <CardDescription>Latest repair requests and their progress</CardDescription>
-              </div>
-              <Button variant="outline" asChild>
-                <Link href="/admin/repairs">
-                  View All <ArrowUpRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {recentRepairs.map((repair) => (
-                  <div key={repair.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="space-y-1">
-                      <p className="font-medium">{repair.id}</p>
-                      <p className="text-sm text-muted-foreground">{repair.customer}</p>
-                      <p className="text-sm">{repair.device} - {repair.issue}</p>
-                      {repair.technician && (
-                        <p className="text-xs text-muted-foreground">Assigned to: {repair.technician}</p>
-                      )}
-                    </div>
-                    <div className="text-right space-y-1">
-                      <Badge variant={
-                        repair.status === "completed" ? "default" : 
-                        repair.status === "in-progress" ? "secondary" : "outline"
-                      }>
-                        {repair.status === "in-progress" ? (
-                          <><Clock className="mr-1 h-3 w-3" />In Progress</>
-                        ) : repair.status === "completed" ? (
-                          <><CheckCircle className="mr-1 h-3 w-3" />Completed</>
-                        ) : (
-                          <><AlertTriangle className="mr-1 h-3 w-3" />Pending</>
-                        )}
-                      </Badge>
-                      <p className="text-xs text-muted-foreground">{repair.date}</p>
-                    </div>
+                  <Link href="/admin/orders">
+                    <Button variant="outline">
+                      View All <ArrowUpRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </Link>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {recentOrders.map((order) => (
+                      <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="space-y-1">
+                          <p className="font-medium">{order.id}</p>
+                          <p className="text-sm text-muted-foreground">{order.customer}</p>
+                          <p className="text-sm">{order.product}</p>
+                        </div>
+                        <div className="text-right space-y-1">
+                          <p className="font-medium">${order.amount}</p>
+                          <Badge variant={
+                            order.status === "completed" ? "default" : 
+                            order.status === "processing" ? "secondary" : "outline"
+                          }>
+                            {order.status}
+                          </Badge>
+                          <p className="text-xs text-muted-foreground">{order.date}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                </CardContent>
+              </Card>
+            ),
+          },
+          {
+            id: "repairs",
+            label: "Recent Repairs",
+            content: (
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle>Recent Repairs</CardTitle>
+                    <CardDescription>Latest repair requests and their progress</CardDescription>
+                  </div>
+                  <Link href="/admin/repairs">
+                    <Button variant="outline">
+                      View All <ArrowUpRight className="ml-1 h-4 w-4" />
+                    </Button>
+                  </Link>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {recentRepairs.map((repair) => (
+                      <div key={repair.id} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="space-y-1">
+                          <p className="font-medium">{repair.id}</p>
+                          <p className="text-sm text-muted-foreground">{repair.customer}</p>
+                          <p className="text-sm">{repair.device} - {repair.issue}</p>
+                          {repair.technician && (
+                            <p className="text-xs text-muted-foreground">Assigned to: {repair.technician}</p>
+                          )}
+                        </div>
+                        <div className="text-right space-y-1">
+                          <Badge variant={
+                            repair.status === "completed" ? "default" : 
+                            repair.status === "in-progress" ? "secondary" : "outline"
+                          }>
+                            {repair.status === "in-progress" ? (
+                              <><Clock className="mr-1 h-3 w-3" />In Progress</>
+                            ) : repair.status === "completed" ? (
+                              <><CheckCircle className="mr-1 h-3 w-3" />Completed</>
+                            ) : (
+                              <><AlertTriangle className="mr-1 h-3 w-3" />Pending</>
+                            )}
+                          </Badge>
+                          <p className="text-xs text-muted-foreground">{repair.date}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ),
+          },
+        ]}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        className="space-y-4"
+      />
     </div>
   )
 }
