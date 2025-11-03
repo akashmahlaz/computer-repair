@@ -8,6 +8,7 @@ export async function GET(request: Request) {
     await connectToDatabase();
 
     const { searchParams } = new URL(request.url);
+    const slug = searchParams.get("slug");
     const category = searchParams.get("category");
     const brand = searchParams.get("brand");
     const minPrice = searchParams.get("minPrice");
@@ -22,10 +23,15 @@ export async function GET(request: Request) {
     const skip = (page - 1) * limit;
 
     // Build query
-    const query: any = {};
+    const query: Record<string, unknown> = {};
+
+    // Slug takes priority for single product lookup
+    if (slug) {
+      query.slug = slug;
+    }
 
     // Only show active products for public, all for admin
-    if (status) {
+    if (status && !slug) {
       query.status = status;
     }
 
@@ -114,6 +120,34 @@ export async function POST(request: Request) {
       body.seo = {};
     }
     body.seo.slug = body.slug;
+
+    // Validate variants if enabled
+    if (body.hasVariants) {
+      if (!body.variants || body.variants.length === 0) {
+        return NextResponse.json(
+          { error: "Products with variants enabled must have at least one variant" },
+          { status: 400 }
+        );
+      }
+
+      if (!body.defaultVariant) {
+        return NextResponse.json(
+          { error: "Products with variants enabled must specify a default variant SKU" },
+          { status: 400 }
+        );
+      }
+
+      const defaultVariantExists = body.variants.some(
+        (variant: { sku: string }) => variant.sku === body.defaultVariant
+      );
+
+      if (!defaultVariantExists) {
+        return NextResponse.json(
+          { error: "Default variant SKU does not match any variant in the list" },
+          { status: 400 }
+        );
+      }
+    }
 
     const product = await Product.create(body);
 

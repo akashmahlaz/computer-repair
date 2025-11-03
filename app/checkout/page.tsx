@@ -4,18 +4,13 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth.client"
 import { useCartStore } from "@/store/cart"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Separator } from "@/components/ui/separator"
-import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Checkbox } from "@/components/ui/checkbox"
-import { toast } from "react-hot-toast"
-import { CreditCard, Truck, MapPin, Phone, User, Loader2 } from "lucide-react"
+import { Button } from "@/components/mobile"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
+import { Input, Textarea } from "@/components/mobile"
+import { Label, RadioGroup, RadioGroupItem, Checkbox } from "@/components/mobile"
+import { Select, SelectOption } from "@/components/mobile"
+import { toast } from "sonner"
+import { CreditCard, Truck, MapPin, Loader2 } from "lucide-react"
 import Image from "next/image"
 
 export default function CheckoutPage() {
@@ -40,6 +35,15 @@ export default function CheckoutPage() {
   const [deliveryMethod, setDeliveryMethod] = useState("standard")
   const [specialInstructions, setSpecialInstructions] = useState("")
   const [agreeToTerms, setAgreeToTerms] = useState(false)
+
+  const stateOptions: SelectOption[] = [
+    { value: "CA", label: "California" },
+    { value: "NY", label: "New York" },
+    { value: "TX", label: "Texas" },
+    { value: "FL", label: "Florida" },
+    { value: "IL", label: "Illinois" },
+    { value: "PA", label: "Pennsylvania" },
+  ]
 
   const shippingCost = deliveryMethod === "express" ? 25.99 : deliveryMethod === "overnight" ? 49.99 : 9.99
   const tax = total * 0.08875 // 8.875% tax
@@ -222,19 +226,14 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="state">State</Label>
-                    <Select value={shippingInfo.state} onValueChange={(value) => handleInputChange("state", value)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select state" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="CA">California</SelectItem>
-                        <SelectItem value="NY">New York</SelectItem>
-                        <SelectItem value="TX">Texas</SelectItem>
-                        <SelectItem value="FL">Florida</SelectItem>
-                        {/* Add more states as needed */}
-                      </SelectContent>
-                    </Select>
+                    <Select 
+                      options={stateOptions}
+                      value={shippingInfo.state} 
+                      onChange={(value) => handleInputChange("state", value)}
+                      label="State"
+                      placeholder="Select state"
+                      required
+                    />
                   </div>
                   <div>
                     <Label htmlFor="zipCode">ZIP Code</Label>
@@ -258,34 +257,28 @@ export default function CheckoutPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <RadioGroup value={deliveryMethod} onValueChange={setDeliveryMethod}>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="standard" id="standard" />
-                    <Label htmlFor="standard" className="flex-1 cursor-pointer">
-                      <div className="flex justify-between">
-                        <span>Standard Delivery (5-7 business days)</span>
-                        <span>$9.99</span>
-                      </div>
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="express" id="express" />
-                    <Label htmlFor="express" className="flex-1 cursor-pointer">
-                      <div className="flex justify-between">
-                        <span>Express Delivery (2-3 business days)</span>
-                        <span>$25.99</span>
-                      </div>
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="overnight" id="overnight" />
-                    <Label htmlFor="overnight" className="flex-1 cursor-pointer">
-                      <div className="flex justify-between">
-                        <span>Overnight Delivery (Next business day)</span>
-                        <span>$49.99</span>
-                      </div>
-                    </Label>
-                  </div>
+                <RadioGroup className="space-y-2">
+                  <RadioGroupItem 
+                    value="standard" 
+                    id="standard"
+                    label="Standard Delivery (5-7 business days) - $9.99"
+                    checked={deliveryMethod === "standard"}
+                    onChange={setDeliveryMethod}
+                  />
+                  <RadioGroupItem 
+                    value="express" 
+                    id="express"
+                    label="Express Delivery (2-3 business days) - $25.99"
+                    checked={deliveryMethod === "express"}
+                    onChange={setDeliveryMethod}
+                  />
+                  <RadioGroupItem 
+                    value="overnight" 
+                    id="overnight"
+                    label="Overnight Delivery (Next business day) - $49.99"
+                    checked={deliveryMethod === "overnight"}
+                    onChange={setDeliveryMethod}
+                  />
                 </RadioGroup>
               </CardContent>
             </Card>
@@ -299,19 +292,28 @@ export default function CheckoutPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <RadioGroup value={paymentMethod} onValueChange={setPaymentMethod}>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="card" id="card" />
-                    <Label htmlFor="card">Credit/Debit Card</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="paypal" id="paypal" />
-                    <Label htmlFor="paypal">PayPal</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="apple_pay" id="apple_pay" />
-                    <Label htmlFor="apple_pay">Apple Pay</Label>
-                  </div>
+                <RadioGroup className="space-y-2">
+                  <RadioGroupItem 
+                    value="card" 
+                    id="card"
+                    label="Credit/Debit Card"
+                    checked={paymentMethod === "card"}
+                    onChange={setPaymentMethod}
+                  />
+                  <RadioGroupItem 
+                    value="paypal" 
+                    id="paypal"
+                    label="PayPal"
+                    checked={paymentMethod === "paypal"}
+                    onChange={setPaymentMethod}
+                  />
+                  <RadioGroupItem 
+                    value="apple_pay" 
+                    id="apple_pay"
+                    label="Apple Pay"
+                    checked={paymentMethod === "apple_pay"}
+                    onChange={setPaymentMethod}
+                  />
                 </RadioGroup>
               </CardContent>
             </Card>
@@ -331,15 +333,14 @@ export default function CheckoutPage() {
             </Card>
 
             {/* Terms Agreement */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-start gap-3 p-4 border-2 border-gray-300 rounded-xl">
               <Checkbox
-                id="terms"
                 checked={agreeToTerms}
-                onCheckedChange={(checked) => setAgreeToTerms(checked === true)}
+                onCheckedChange={setAgreeToTerms}
               />
-              <Label htmlFor="terms" className="text-sm">
-                I agree to the <a href="/terms" className="underline">terms and conditions</a> and <a href="/privacy" className="underline">privacy policy</a>
-              </Label>
+              <label className="text-sm text-gray-900 cursor-pointer" onClick={() => setAgreeToTerms(!agreeToTerms)}>
+                I agree to the <a href="/terms" className="underline text-blue-600">terms and conditions</a> and <a href="/privacy" className="underline text-blue-600">privacy policy</a>
+              </label>
             </div>
           </form>
         </div>
@@ -371,7 +372,7 @@ export default function CheckoutPage() {
                 </div>
               ))}
 
-              <Separator />
+              <div className="border-t-2 border-gray-200 my-4"></div>
 
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -386,7 +387,7 @@ export default function CheckoutPage() {
                   <span>Tax</span>
                   <span>${tax.toFixed(2)}</span>
                 </div>
-                <Separator />
+                <div className="border-t-2 border-gray-200 my-3"></div>
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
                   <span>${finalTotal.toFixed(2)}</span>

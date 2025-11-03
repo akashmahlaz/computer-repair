@@ -1,26 +1,24 @@
 "use client"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { 
   Smartphone, 
   Laptop, 
   Monitor, 
   HardDrive, 
   Cpu, 
-  MemoryStick, 
-  Wrench, 
   Shield, 
   Zap, 
-  RefreshCw,
   Clock,
   CheckCircle,
   Star,
   Phone,
   Mail,
   MapPin,
-  ArrowRight
+  ArrowRight,
+  Wrench
 } from "lucide-react"
 import Link from "next/link"
 
@@ -156,23 +154,23 @@ export default function ServicesPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 to-indigo-100 py-20">
+      <section className="relative bg-linear-to-br from-blue-50 to-indigo-100 py-20">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
               Professional Computer Repair Services
             </h1>
             <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-              From smartphones to custom gaming PCs, Sunny's Computer Service & Repair provides expert diagnostics, 
+              From smartphones to custom gaming PCs, Sunny&apos;s Computer Service & Repair provides expert diagnostics, 
               repairs, and upgrades for all your technology needs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild>
-                <Link href="/repair">
+              <Button size="lg">
+                <Link href="/repair" className="flex items-center">
                   Schedule a Repair <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" variant="outline">
                 <Link href="#contact">Get Free Quote</Link>
               </Button>
             </div>
@@ -224,11 +222,11 @@ export default function ServicesPage() {
                       ))}
                     </ul>
                     <div className="flex items-center justify-between">
-                      <div className="text-sm text-muted-foreground">
+                      <div className="text-sm text-gray-600">
                         <strong>Warranty:</strong> {service.warranty}
                       </div>
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href="/repair">
+                      <Button variant="outline" size="sm">
+                        <Link href="/repair" className="flex items-center">
                           Book Now <ArrowRight className="ml-1 h-4 w-4" />
                         </Link>
                       </Button>
@@ -246,7 +244,7 @@ export default function ServicesPage() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose Sunny's CSR?
+              Why Choose Sunny&apos;s CSR?
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Trusted by hundreds of customers for reliable, professional repair services
@@ -329,13 +327,13 @@ export default function ServicesPage() {
               Data recovery, business equipment, and urgent repairs get priority treatment.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-red-600 hover:bg-red-700" asChild>
-                <Link href="tel:+1234567890">
+              <Button size="lg" className="bg-red-600 hover:bg-red-700">
+                <Link href="tel:+1234567890" className="flex items-center">
                   <Phone className="mr-2 h-5 w-5" />
                   Call for Emergency
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" variant="outline">
                 <Link href="/repair">
                   Schedule Priority Repair
                 </Link>
@@ -354,7 +352,7 @@ export default function ServicesPage() {
                 Ready to Get Your Device Fixed?
               </h2>
               <p className="text-xl text-gray-300 mb-8">
-                Contact us today for fast, reliable repair services. We're here to help get your technology back up and running.
+                Contact us today for fast, reliable repair services. We&apos;re here to help get your technology back up and running.
               </p>
               <div className="space-y-4">
                 <div className="flex items-center space-x-3">

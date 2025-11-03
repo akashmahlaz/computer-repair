@@ -2,9 +2,9 @@
 
 import { useSession } from "@/lib/auth.client"
 import { redirect } from "next/navigation"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Button } from "@/components/mobile"
 import { 
   Package, 
   Wrench, 
@@ -125,8 +125,8 @@ export default function DashboardPage() {
                 Welcome back, {session.user.name || session.user.email}
               </p>
             </div>
-            <Button asChild>
-              <Link href="/">
+            <Button>
+              <Link href="/" className="flex items-center">
                 <ArrowRight className="mr-2 h-4 w-4" />
                 Back to Store
               </Link>
@@ -197,11 +197,11 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <Button size="sm" className="w-full" asChild>
-                    <Link href="/products">Browse Products</Link>
+                  <Button size="sm" className="w-full">
+                    <Link href="/products" className="flex items-center justify-center">Browse Products</Link>
                   </Button>
-                  <Button size="sm" variant="outline" className="w-full" asChild>
-                    <Link href="/repair">Request Repair</Link>
+                  <Button size="sm" variant="outline" className="w-full">
+                    <Link href="/repair" className="flex items-center justify-center">Request Repair</Link>
                   </Button>
                 </div>
               </CardContent>
@@ -214,11 +214,11 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  <Button size="sm" variant="outline" className="w-full" asChild>
-                    <Link href="/orders">Order History</Link>
+                  <Button size="sm" variant="outline" className="w-full">
+                    <Link href="/orders" className="flex items-center justify-center">Order History</Link>
                   </Button>
-                  <Button size="sm" variant="outline" className="w-full" asChild>
-                    <Link href="/repairs">Repair History</Link>
+                  <Button size="sm" variant="outline" className="w-full">
+                    <Link href="/repairs" className="flex items-center justify-center">Repair History</Link>
                   </Button>
                 </div>
               </CardContent>
@@ -234,8 +234,8 @@ export default function DashboardPage() {
                   <CardTitle>Recent Orders</CardTitle>
                   <CardDescription>Your latest purchases</CardDescription>
                 </div>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/orders">View All</Link>
+                <Button variant="outline" size="sm">
+                  <Link href="/orders" className="flex items-center">View All</Link>
                 </Button>
               </CardHeader>
               <CardContent>
@@ -260,7 +260,7 @@ export default function DashboardPage() {
                     <div className="text-center py-8 text-gray-500">
                       <ShoppingCart className="mx-auto h-12 w-12 mb-4 opacity-50" />
                       <p>No orders yet</p>
-                      <Button className="mt-4" asChild>
+                      <Button className="mt-4" >
                         <Link href="/products">Start Shopping</Link>
                       </Button>
                     </div>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
                   <CardTitle>Recent Repairs</CardTitle>
                   <CardDescription>Your repair requests</CardDescription>
                 </div>
-                <Button variant="outline" size="sm" asChild>
+                <Button variant="outline" size="sm" >
                   <Link href="/repairs">View All</Link>
                 </Button>
               </CardHeader>
@@ -302,7 +302,7 @@ export default function DashboardPage() {
                     <div className="text-center py-8 text-gray-500">
                       <Wrench className="mx-auto h-12 w-12 mb-4 opacity-50" />
                       <p>No repair requests yet</p>
-                      <Button className="mt-4" asChild>
+                      <Button className="mt-4" >
                         <Link href="/repair">Request Repair</Link>
                       </Button>
                     </div>

@@ -1,10 +1,9 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Input } from "@/components/ui/input"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Input } from "@/components/mobile"
 import { 
   Minus, 
   Plus, 
@@ -17,7 +16,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
-import { toast } from "react-hot-toast"
+import { toast } from "sonner"
 
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clearCart, itemCount } = useCartStore()
@@ -50,8 +49,8 @@ export default function CartPage() {
                 Looks like you haven&apos;t added anything to your cart yet.
               </p>
             </div>
-            <Button asChild size="lg">
-              <Link href="/products">
+            <Button size="lg">
+              <Link href="/products" className="flex items-center">
                 <ShoppingBag className="w-4 h-4 mr-2" />
                 Continue Shopping
               </Link>
@@ -67,15 +66,15 @@ export default function CartPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/products">
+          <Button variant="ghost" size="sm">
+            <Link href="/products" className="flex items-center">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Continue Shopping
             </Link>
           </Button>
           <div>
             <h1 className="text-3xl font-bold">Shopping Cart</h1>
-            <p className="text-muted-foreground">
+            <p className="text-gray-600">
               {itemCount} item{itemCount !== 1 ? 's' : ''} in your cart
             </p>
           </div>
@@ -89,8 +88,8 @@ export default function CartPage() {
                 <CardContent className="p-6">
                   <div className="flex gap-4">
                     {/* Product Image */}
-                    <div className="w-24 h-24 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                      <ShoppingBag className="w-8 h-8 text-muted-foreground" />
+                    <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+                      <ShoppingBag className="w-8 h-8 text-gray-400" />
                     </div>
 
                     {/* Product Details */}
@@ -199,7 +198,7 @@ export default function CartPage() {
                     <span>Tax</span>
                     <span>${tax.toFixed(2)}</span>
                   </div>
-                  <Separator />
+                  <div className="border-t-2 border-gray-200 my-3"></div>
                   <div className="flex justify-between text-lg font-bold">
                     <span>Total</span>
                     <span>${finalTotal.toFixed(2)}</span>
@@ -215,14 +214,14 @@ export default function CartPage() {
                   </div>
                 )}
 
-                <Button className="w-full" size="lg" asChild>
-                  <Link href="/checkout">
+                <Button className="w-full" size="lg">
+                  <Link href="/checkout" className="flex items-center justify-center w-full">
                     <ShieldCheck className="w-4 h-4 mr-2" />
                     Secure Checkout
                   </Link>
                 </Button>
 
-                <div className="text-center text-xs text-muted-foreground">
+                <div className="text-center text-xs text-gray-600">
                   <div className="flex items-center justify-center gap-1">
                     <ShieldCheck className="w-3 h-3" />
                     Secure SSL encrypted payment

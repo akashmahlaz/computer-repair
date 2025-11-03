@@ -1,12 +1,11 @@
  "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Input, Textarea } from "@/components/mobile"
+import { Label } from "@/components/mobile"
+import { Select, SelectOption } from "@/components/mobile"
 import { 
   MapPin, 
   Phone, 
@@ -15,10 +14,7 @@ import {
   MessageSquare,
   Send,
   Navigation,
-  Car,
-  Smartphone,
-  Laptop,
-  Monitor
+  Car
 } from "lucide-react"
 
 const contactInfo = [
@@ -85,6 +81,21 @@ export default function ContactPage() {
     urgency: "normal"
   })
 
+  const deviceOptions: SelectOption[] = [
+    { value: "laptop", label: "💻 Laptop" },
+    { value: "desktop", label: "🖥️ Desktop PC" },
+    { value: "phone", label: "📱 Smartphone" },
+    { value: "tablet", label: "Tablet" },
+    { value: "other", label: "Other" },
+  ]
+
+  const urgencyOptions: SelectOption[] = [
+    { value: "low", label: "Low - Not urgent" },
+    { value: "normal", label: "Normal - Standard service" },
+    { value: "high", label: "High - Need soon" },
+    { value: "urgent", label: "Urgent - Emergency" },
+  ]
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     // Handle form submission here
@@ -110,13 +121,13 @@ export default function ContactPage() {
               and technology needs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild>
-                <a href="tel:+12345678900">
+              <Button size="lg">
+                <a href="tel:+12345678900" className="flex items-center">
                   <Phone className="mr-2 h-5 w-5" />
                   Call Now
                 </a>
               </Button>
-              <Button size="lg" variant="outline">
+              <Button size="lg" variant="secondary">
                 <MessageSquare className="mr-2 h-5 w-5" />
                 Send Message
               </Button>
@@ -145,8 +156,8 @@ export default function ContactPage() {
                         <p key={idx} className="text-sm text-gray-600">{detail}</p>
                       ))}
                     </div>
-                    <Button variant="outline" size="sm" className="w-full" asChild>
-                      <a href={info.link}>{info.action}</a>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <a href={info.link} className="flex items-center justify-center w-full">{info.action}</a>
                     </Button>
                   </CardContent>
                 </Card>
@@ -207,48 +218,21 @@ export default function ContactPage() {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="device-type">Device Type</Label>
-                      <Select value={formData.deviceType} onValueChange={(value) => handleInputChange("deviceType", value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select device type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="laptop">
-                            <div className="flex items-center">
-                              <Laptop className="mr-2 h-4 w-4" />
-                              Laptop
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="desktop">
-                            <div className="flex items-center">
-                              <Monitor className="mr-2 h-4 w-4" />
-                              Desktop PC
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="phone">
-                            <div className="flex items-center">
-                              <Smartphone className="mr-2 h-4 w-4" />
-                              Smartphone
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="tablet">Tablet</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Select 
+                        options={deviceOptions}
+                        value={formData.deviceType} 
+                        onChange={(value) => handleInputChange("deviceType", value)}
+                        label="Device Type"
+                        placeholder="Select device type"
+                      />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="urgency">Priority Level</Label>
-                      <Select value={formData.urgency} onValueChange={(value) => handleInputChange("urgency", value)}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Low - Not urgent</SelectItem>
-                          <SelectItem value="normal">Normal - Standard service</SelectItem>
-                          <SelectItem value="high">High - Need soon</SelectItem>
-                          <SelectItem value="urgent">Urgent - Emergency</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Select 
+                        options={urgencyOptions}
+                        value={formData.urgency} 
+                        onChange={(value) => handleInputChange("urgency", value)}
+                        label="Priority Level"
+                      />
                     </div>
                   </div>
 
@@ -293,14 +277,14 @@ export default function ContactPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Button className="w-full justify-start" size="lg" asChild>
-                    <a href="tel:+12345678901">
+                  <Button className="w-full justify-start" size="lg">
+                    <a href="tel:+12345678901" className="flex items-center">
                       <Phone className="mr-2 h-5 w-5" />
                       Emergency Line: (234) 567-8901
                     </a>
                   </Button>
-                  <Button variant="outline" className="w-full justify-start" size="lg" asChild>
-                    <a href="mailto:emergency@sunnyscsr.com">
+                  <Button variant="outline" className="w-full justify-start" size="lg">
+                    <a href="mailto:emergency@sunnyscsr.com" className="flex items-center">
                       <Mail className="mr-2 h-5 w-5" />
                       emergency@sunnyscsr.com
                     </a>
@@ -382,8 +366,8 @@ export default function ContactPage() {
                       </div>
                     </div>
 
-                    <Button variant="outline" className="w-full" asChild>
-                      <a href="#">
+                    <Button variant="outline" className="w-full">
+                      <a href="#" className="flex items-center justify-center w-full">
                         <Navigation className="mr-2 h-4 w-4" />
                         Get Directions
                       </a>

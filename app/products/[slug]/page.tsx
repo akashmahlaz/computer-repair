@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Navbar } from "@/components/Navbar"
 import { Footer } from "@/components/footer"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Separator } from "@/components/ui/separator"
+import { Button } from "@/components/mobile"
+import { Badge, StatusBadge } from "@/components/mobile"
+import { Card, CardContent } from "@/components/mobile"
+import { Tabs } from "@/components/mobile"
 import {
   Carousel,
   CarouselContent,
@@ -26,13 +25,8 @@ import {
   Shield,
   RefreshCw,
   Package,
-  Clock,
-  CreditCard,
   ChevronRight,
   Zap,
-  Award,
-  TrendingUp,
-  Users,
   MessageCircle,
   ArrowLeft
 } from "lucide-react"
@@ -64,6 +58,18 @@ interface Product {
   trending: boolean
   seoTitle?: string
   seoDescription?: string
+  hasVariants: boolean
+  defaultVariant?: string
+  variants?: Array<{
+    name: string
+    sku: string
+    price: number
+    comparePrice?: number
+    stock: number
+    images: string[]
+    attributes: Record<string, string>
+    status: "active" | "inactive" | "out-of-stock"
+  }>
   createdAt: string
 }
 
@@ -76,56 +82,94 @@ export default function ProductDetailPage() {
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [wishlist, setWishlist] = useState(false)
+  const [selectedVariant, setSelectedVariant] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState("description")
 
-  useEffect(() => {
-    if (params.slug) {
-      fetchProduct(params.slug as string)
-    }
-  }, [params.slug])
-
-  const fetchProduct = async (slug: string) => {
+  const fetchProduct = useCallback(async (slug: string) => {
     try {
       const response = await fetch(`/api/products?slug=${slug}`)
       const data = await response.json()
       
       if (response.ok && data.products.length > 0) {
-        setProduct(data.products[0])
+        const loadedProduct = data.products[0]
+        setProduct(loadedProduct)
+        
+        // Set default variant if product has variants
+        if (loadedProduct.hasVariants && loadedProduct.defaultVariant) {
+          setSelectedVariant(loadedProduct.defaultVariant)
+        }
       } else {
         toast.error("Product not found")
         router.push("/products")
       }
-    } catch (error) {
-      console.error("Error fetching product:", error)
+    } catch {
       toast.error("Failed to load product")
     } finally {
       setLoading(false)
     }
-  }
+  }, [router])
+
+  useEffect(() => {
+    if (params.slug) {
+      fetchProduct(params.slug as string)
+    }
+  }, [params.slug, fetchProduct])
 
   const handleAddToCart = () => {
     if (!product) return
     
-    // Add the product with quantity
+    let currentPrice = product.price
+    let currentStock = product.stock
+    let currentImage = product.images[0] || "/placeholder.jpg"
+    let variantInfo: { variantSku?: string; variantName?: string } = {}
+
+    // Use variant data if variants are enabled
+    if (product.hasVariants && selectedVariant && product.variants) {
+      const variant = product.variants.find((v) => v.sku === selectedVariant)
+      if (variant) {
+        currentPrice = variant.price
+        currentStock = variant.stock
+        currentImage = variant.images[0] || product.images[0] || "/placeholder.jpg"
+        variantInfo = {
+          variantSku: variant.sku,
+          variantName: variant.name,
+        }
+      }
+    }
+
+    if (currentStock === 0) {
+      toast.error("This item is out of stock")
+      return
+    }
+
+    if (quantity > currentStock) {
+      toast.error(`Only ${currentStock} available`)
+      return
+    }
+
+    // Add the product with quantity and variant info
     const existingItem = useCartStore.getState().getItem(product._id)
     
-    if (existingItem) {
-      // Update quantity if item exists
+    if (existingItem && existingItem.variantSku === variantInfo.variantSku) {
+      // Update quantity if same variant exists
       useCartStore.getState().updateQuantity(product._id, existingItem.quantity + quantity)
     } else {
       // Add new item with initial quantity
-      for (let i = 0; i < quantity; i++) {
-        addItem({
-          id: product._id,
-          name: product.name,
-          price: product.price,
-          image: product.images[0] || "/placeholder.jpg",
-          brand: product.brand,
-          category: product.category
-        })
-      }
+      addItem({
+        id: product._id,
+        name: product.name,
+        price: currentPrice,
+        image: currentImage,
+        brand: product.brand,
+        category: product.category,
+        ...variantInfo,
+      }, quantity)
     }
     
-    toast.success(`${quantity} x ${product.name} added to cart!`)
+    const itemLabel = variantInfo.variantName 
+      ? `${product.name} (${variantInfo.variantName})`
+      : product.name
+    toast.success(`${quantity} x ${itemLabel} added to cart!`)
   }
 
   const handleBuyNow = () => {
@@ -362,22 +406,123 @@ export default function ProductDetailPage() {
 
             <Separator />
 
+            {/* Variant Selector */}
+            {product.hasVariants && product.variants && product.variants.length > 0 && (
+              <>
+                <div className="space-y-3">
+                  <label className="text-sm font-semibold">Select Variant:</label>
+                  <div className="grid grid-cols-1 gap-3">
+                    {product.variants
+                      .filter((v) => v.status === "active")
+                      .map((variant) => {
+                        const isSelected = selectedVariant === variant.sku
+                        const isOutOfStock = variant.stock === 0
+                        
+                        return (
+                          <button
+                            key={variant.sku}
+                            onClick={() => {
+                              if (!isOutOfStock) {
+                                setSelectedVariant(variant.sku)
+                                setQuantity(1)
+                              }
+                            }}
+                            disabled={isOutOfStock}
+                            className={`relative p-4 rounded-lg border-2 text-left transition-all ${
+                              isSelected
+                                ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                                : isOutOfStock
+                                ? "border-border bg-muted/30 opacity-50 cursor-not-allowed"
+                                : "border-border hover:border-primary/50"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="font-semibold text-lg mb-1">{variant.name}</div>
+                                <div className="flex items-center gap-3 mb-2">
+                                  <span className="text-2xl font-bold text-primary">
+                                    ${variant.price.toFixed(2)}
+                                  </span>
+                                  {variant.comparePrice && variant.comparePrice > variant.price && (
+                                    <span className="text-sm line-through text-muted-foreground">
+                                      ${variant.comparePrice.toFixed(2)}
+                                    </span>
+                                  )}
+                                </div>
+                                {Object.keys(variant.attributes).length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {Object.entries(variant.attributes).map(([key, value]) => (
+                                      <Badge key={key} variant="secondary" className="text-xs">
+                                        {key}: {value}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                )}
+                                <div className="mt-2 text-sm text-muted-foreground">
+                                  {isOutOfStock ? "Out of stock" : `${variant.stock} available`}
+                                </div>
+                              </div>
+                              {variant.images[0] && (
+                                <div className="relative w-20 h-20 rounded-md overflow-hidden border-2 border-border flex-shrink-0">
+                                  <Image
+                                    src={variant.images[0]}
+                                    alt={variant.name}
+                                    fill
+                                    className="object-cover"
+                                    sizes="80px"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                            {isSelected && (
+                              <div className="absolute top-2 right-2">
+                                <Badge className="bg-primary">Selected</Badge>
+                              </div>
+                            )}
+                          </button>
+                        )
+                      })}
+                  </div>
+                </div>
+                <Separator />
+              </>
+            )}
+
             {/* Price Section */}
             <div className="space-y-2">
               <div className="flex items-baseline gap-4">
                 <span className="text-5xl font-bold text-primary">
-                  ${product.price.toFixed(2)}
+                  ${(() => {
+                    if (product.hasVariants && selectedVariant && product.variants) {
+                      const variant = product.variants.find((v) => v.sku === selectedVariant)
+                      return variant ? variant.price.toFixed(2) : product.price.toFixed(2)
+                    }
+                    return product.price.toFixed(2)
+                  })()}
                 </span>
-                {product.comparePrice && product.comparePrice > product.price && (
-                  <>
-                    <span className="text-2xl line-through text-muted-foreground">
-                      ${product.comparePrice.toFixed(2)}
-                    </span>
-                    <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-base px-3 py-1">
-                      Save ${(product.comparePrice - product.price).toFixed(2)}
-                    </Badge>
-                  </>
-                )}
+                {(() => {
+                  let currentPrice = product.price
+                  let currentComparePrice = product.comparePrice
+                  
+                  if (product.hasVariants && selectedVariant && product.variants) {
+                    const variant = product.variants.find((v) => v.sku === selectedVariant)
+                    if (variant) {
+                      currentPrice = variant.price
+                      currentComparePrice = variant.comparePrice
+                    }
+                  }
+                  
+                  return currentComparePrice && currentComparePrice > currentPrice ? (
+                    <>
+                      <span className="text-2xl line-through text-muted-foreground">
+                        ${currentComparePrice.toFixed(2)}
+                      </span>
+                      <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-base px-3 py-1">
+                        Save ${(currentComparePrice - currentPrice).toFixed(2)}
+                      </Badge>
+                    </>
+                  ) : null
+                })()}
               </div>
               <p className="text-sm text-muted-foreground">Inclusive of all taxes</p>
             </div>
@@ -401,15 +546,39 @@ export default function ProductDetailPage() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
-                    disabled={quantity >= product.stock}
+                    onClick={() => {
+                      const maxStock = (() => {
+                        if (product.hasVariants && selectedVariant && product.variants) {
+                          const variant = product.variants.find((v) => v.sku === selectedVariant)
+                          return variant ? variant.stock : product.stock
+                        }
+                        return product.stock
+                      })()
+                      setQuantity(Math.min(maxStock, quantity + 1))
+                    }}
+                    disabled={(() => {
+                      const maxStock = (() => {
+                        if (product.hasVariants && selectedVariant && product.variants) {
+                          const variant = product.variants.find((v) => v.sku === selectedVariant)
+                          return variant ? variant.stock : product.stock
+                        }
+                        return product.stock
+                      })()
+                      return quantity >= maxStock
+                    })()}
                     className="px-3"
                   >
                     +
                   </Button>
                 </div>
                 <span className="text-sm text-muted-foreground">
-                  {product.stock} available
+                  {(() => {
+                    if (product.hasVariants && selectedVariant && product.variants) {
+                      const variant = product.variants.find((v) => v.sku === selectedVariant)
+                      return variant ? `${variant.stock} available` : `${product.stock} available`
+                    }
+                    return `${product.stock} available`
+                  })()}
                 </span>
               </div>
 
@@ -418,7 +587,17 @@ export default function ProductDetailPage() {
                 <Button
                   size="lg"
                   onClick={handleAddToCart}
-                  disabled={product.stock === 0}
+                  disabled={(() => {
+                    if (product.hasVariants) {
+                      if (!selectedVariant) return true
+                      if (product.variants) {
+                        const variant = product.variants.find((v) => v.sku === selectedVariant)
+                        return variant ? variant.stock === 0 : true
+                      }
+                      return true
+                    }
+                    return product.stock === 0
+                  })()}
                   className="gap-2 text-lg py-6 font-semibold hover:scale-105 transition-transform"
                   variant="outline"
                 >
@@ -428,7 +607,17 @@ export default function ProductDetailPage() {
                 <Button
                   size="lg"
                   onClick={handleBuyNow}
-                  disabled={product.stock === 0}
+                  disabled={(() => {
+                    if (product.hasVariants) {
+                      if (!selectedVariant) return true
+                      if (product.variants) {
+                        const variant = product.variants.find((v) => v.sku === selectedVariant)
+                        return variant ? variant.stock === 0 : true
+                      }
+                      return true
+                    }
+                    return product.stock === 0
+                  })()}
                   className="gap-2 text-lg py-6 font-semibold hover:scale-105 transition-transform bg-gradient-to-r from-primary to-primary/80 shadow-lg"
                 >
                   <Zap className="w-5 h-5" />

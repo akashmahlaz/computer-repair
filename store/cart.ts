@@ -9,6 +9,8 @@ export interface CartItem {
   quantity: number
   brand: string
   category: string
+  variantSku?: string
+  variantName?: string
 }
 
 interface CartState {
@@ -31,12 +33,14 @@ export const useCartStore = create<CartState>()(
       
       addItem: (product, quantity = 1) => {
         const items = get().items
-        const existingItem = items.find((item) => item.id === product.id)
+        const existingItem = items.find((item) => 
+          item.id === product.id && item.variantSku === product.variantSku
+        )
         
         let newItems: CartItem[]
         if (existingItem) {
           newItems = items.map((item) =>
-            item.id === product.id
+            item.id === product.id && item.variantSku === product.variantSku
               ? { ...item, quantity: item.quantity + quantity }
               : item
           )

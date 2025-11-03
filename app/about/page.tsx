@@ -1,13 +1,12 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { 
   Award, 
   Users, 
   Clock, 
   MapPin, 
   Phone, 
-  Mail, 
   Star,
   Shield,
   Wrench,
@@ -16,7 +15,6 @@ import {
   User
 } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
 
 const stats = [
   { icon: Users, label: "Happy Customers", value: "500+" },
@@ -76,7 +74,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-50 to-indigo-100 py-20">
+      <section className="relative bg-linear-to-br from-blue-50 to-indigo-100 py-20">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
@@ -87,12 +85,12 @@ export default function AboutPage() {
               for all your technology needs since 2014.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" asChild>
+              <Button size="lg" >
                 <Link href="/services">
                   Our Services <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" variant="outline" >
                 <Link href="/contact">Contact Us</Link>
               </Button>
             </div>
@@ -143,14 +141,14 @@ export default function AboutPage() {
                 Today, we&apos;re proud to serve hundreds of customers throughout the area, from individual 
                 consumers to small businesses, helping them keep their technology running smoothly.
               </p>
-              <Button size="lg" asChild>
+              <Button size="lg" >
                 <Link href="/repair">
                   Schedule a Repair <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
             </div>
             <div className="relative">
-              <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
+              <div className="aspect-square rounded-2xl bg-linear-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
                 <div className="text-center">
                   <Wrench className="h-24 w-24 text-primary mx-auto mb-4" />
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">10+ Years</h3>
@@ -294,12 +292,12 @@ export default function AboutPage() {
               Join hundreds of satisfied customers who trust us with their technology needs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" variant="secondary" asChild>
+              <Button size="lg" variant="secondary" >
                 <Link href="/repair">
                   Schedule Repair <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" variant="outline" >
                 <Link href="tel:+1234567890" className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary">
                   <Phone className="mr-2 h-5 w-5" />
                   Call Us Now
