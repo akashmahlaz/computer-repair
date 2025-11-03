@@ -1,14 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useParams, useRouter } from "next/navigation"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth.client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Progress } from "@/components/mobile"
+import { Tabs } from "@/components/mobile"
 import { 
   ArrowLeft,
   Wrench,
@@ -20,14 +19,12 @@ import {
   Calendar,
   DollarSign,
   User,
-  FileText,
   Camera,
   Download,
   Star,
   MapPin
 } from "lucide-react"
 import Link from "next/link"
-import { toast } from "react-hot-toast"
 
 // Sample detailed repair data
 const sampleRepairDetail = {
@@ -152,11 +149,10 @@ const formatStatusText = (status: string) => {
 }
 
 export default function RepairDetailPage() {
-  const params = useParams()
   const router = useRouter()
   const { data: session } = useSession()
-  const [repair, setRepair] = useState(sampleRepairDetail)
-  const [loading, setLoading] = useState(false)
+  const [repair] = useState(sampleRepairDetail)
+  const [activeTab, setActiveTab] = useState("overview")
 
   if (!session) {
     return (
@@ -170,11 +166,11 @@ export default function RepairDetailPage() {
             <p className="text-muted-foreground">
               Please sign in to view repair details.
             </p>
-            <Button asChild className="w-full">
-              <Link href="/auth/sign-in">
+            <Link href="/auth/sign-in">
+              <Button className="w-full">
                 Sign In
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
@@ -197,7 +193,7 @@ export default function RepairDetailPage() {
                 {formatStatusText(repair.status)}
               </Badge>
               {repair.priority === "urgent" && (
-                <Badge variant="destructive">
+                <Badge variant="danger">
                   <AlertTriangle className="w-3 h-3 mr-1" />
                   Urgent
                 </Badge>
@@ -257,198 +253,211 @@ export default function RepairDetailPage() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview" className="space-y-6">
-              <TabsList>
-                <TabsTrigger value="overview">Overview</TabsTrigger>
-                <TabsTrigger value="timeline">Timeline</TabsTrigger>
-                <TabsTrigger value="parts">Parts & Labor</TabsTrigger>
-                <TabsTrigger value="photos">Photos</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="overview" className="space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Device Information</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground">Device Type</span>
-                        <p>{repair.deviceType}</p>
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground">Brand & Model</span>
-                        <p>{repair.brand} {repair.deviceModel}</p>
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground">Serial Number</span>
-                        <p>{repair.serialNumber}</p>
-                      </div>
-                      <div>
-                        <span className="text-sm font-medium text-muted-foreground">Priority</span>
-                        <Badge className={repair.priority === 'urgent' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}>
-                          {repair.priority.toUpperCase()}
-                        </Badge>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Issue Description</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">{repair.issueDescription}</p>
-                  </CardContent>
-                </Card>
-
-                {repair.diagnosis && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Diagnosis</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                        <p className="text-sm">{repair.diagnosis}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {repair.workPerformed && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Work Performed</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="bg-green-50 p-4 rounded-lg border border-green-200">
-                        <p className="text-sm">{repair.workPerformed}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Notes</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    {repair.customerNotes && (
-                      <div>
-                        <h4 className="font-medium text-sm mb-2">Customer Notes</h4>
-                        <div className="bg-muted p-3 rounded-lg">
-                          <p className="text-sm">{repair.customerNotes}</p>
-                        </div>
-                      </div>
-                    )}
-                    {repair.technicianNotes && (
-                      <div>
-                        <h4 className="font-medium text-sm mb-2">Technician Notes</h4>
-                        <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
-                          <p className="text-sm">{repair.technicianNotes}</p>
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="timeline">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Status Timeline</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {repair.statusHistory.map((status, index) => (
-                        <div key={index} className="flex gap-4">
-                          <div className={`w-4 h-4 rounded-full mt-1 shrink-0 ${getStatusColor(status.status)}`} />
-                          <div className="flex-1 space-y-1">
-                            <div className="flex justify-between items-center">
-                              <h4 className="font-medium">{formatStatusText(status.status)}</h4>
-                              <span className="text-sm text-muted-foreground">
-                                {new Date(status.date).toLocaleString()}
-                              </span>
-                            </div>
-                            <p className="text-sm text-muted-foreground">{status.note}</p>
-                            <p className="text-xs text-muted-foreground">By: {status.technician}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="parts">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Parts & Labor</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {repair.partsUsed.map((part, index) => (
-                        <div key={index} className="flex justify-between items-center p-3 bg-muted rounded-lg">
-                          <div>
-                            <p className="font-medium">{part.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Part #: {part.partNumber} | Qty: {part.quantity}
-                            </p>
-                            <Badge 
-                              variant={part.status === 'in-stock' ? 'default' : 'secondary'}
-                              className="text-xs mt-1"
-                            >
-                              {part.status}
-                            </Badge>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-bold">${part.cost}</p>
-                          </div>
-                        </div>
-                      ))}
-                      <Separator />
-                      <div className="flex justify-between items-center font-bold">
-                        <span>Total Parts & Labor</span>
-                        <span>${repair.partsUsed.reduce((sum, part) => sum + part.cost * part.quantity, 0)}</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="photos">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Photos</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {repair.images.length === 0 ? (
-                      <div className="text-center py-8 text-muted-foreground">
-                        <Camera className="w-12 h-12 mx-auto mb-4" />
-                        <p>No photos available for this repair</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {repair.images.map((image) => (
-                          <div key={image.id} className="space-y-2">
-                            <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                              <Camera className="w-8 h-8 text-muted-foreground" />
+            <Tabs
+              tabs={[
+                {
+                  id: "overview",
+                  label: "Overview",
+                  content: (
+                    <div className="space-y-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Device Information</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <span className="text-sm font-medium text-muted-foreground">Device Type</span>
+                              <p>{repair.deviceType}</p>
                             </div>
                             <div>
-                              <p className="font-medium text-sm">{image.description}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {new Date(image.uploadedAt).toLocaleString()}
-                              </p>
+                              <span className="text-sm font-medium text-muted-foreground">Brand & Model</span>
+                              <p>{repair.brand} {repair.deviceModel}</p>
+                            </div>
+                            <div>
+                              <span className="text-sm font-medium text-muted-foreground">Serial Number</span>
+                              <p>{repair.serialNumber}</p>
+                            </div>
+                            <div>
+                              <span className="text-sm font-medium text-muted-foreground">Priority</span>
+                              <Badge className={repair.priority === 'urgent' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}>
+                                {repair.priority.toUpperCase()}
+                              </Badge>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Issue Description</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-muted-foreground">{repair.issueDescription}</p>
+                        </CardContent>
+                      </Card>
+
+                      {repair.diagnosis && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>Diagnosis</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                              <p className="text-sm">{repair.diagnosis}</p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {repair.workPerformed && (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>Work Performed</CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                              <p className="text-sm">{repair.workPerformed}</p>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Notes</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {repair.customerNotes && (
+                            <div>
+                              <h4 className="font-medium text-sm mb-2">Customer Notes</h4>
+                              <div className="bg-muted p-3 rounded-lg">
+                                <p className="text-sm">{repair.customerNotes}</p>
+                              </div>
+                            </div>
+                          )}
+                          {repair.technicianNotes && (
+                            <div>
+                              <h4 className="font-medium text-sm mb-2">Technician Notes</h4>
+                              <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                                <p className="text-sm">{repair.technicianNotes}</p>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </div>
+                  ),
+                },
+                {
+                  id: "timeline",
+                  label: "Timeline",
+                  content: (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Status Timeline</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {repair.statusHistory.map((status, index) => (
+                            <div key={index} className="flex gap-4">
+                              <div className={`w-4 h-4 rounded-full mt-1 shrink-0 ${getStatusColor(status.status)}`} />
+                              <div className="flex-1 space-y-1">
+                                <div className="flex justify-between items-center">
+                                  <h4 className="font-medium">{formatStatusText(status.status)}</h4>
+                                  <span className="text-sm text-muted-foreground">
+                                    {new Date(status.date).toLocaleString()}
+                                  </span>
+                                </div>
+                                <p className="text-sm text-muted-foreground">{status.note}</p>
+                                <p className="text-xs text-muted-foreground">By: {status.technician}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ),
+                },
+                {
+                  id: "parts",
+                  label: "Parts & Labor",
+                  content: (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Parts & Labor</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-4">
+                          {repair.partsUsed.map((part, index) => (
+                            <div key={index} className="flex justify-between items-center p-3 bg-muted rounded-lg">
+                              <div>
+                                <p className="font-medium">{part.name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  Part #: {part.partNumber} | Qty: {part.quantity}
+                                </p>
+                                <Badge 
+                                  variant={part.status === 'in-stock' ? 'default' : 'secondary'}
+                                  className="text-xs mt-1"
+                                >
+                                  {part.status}
+                                </Badge>
+                              </div>
+                              <div className="text-right">
+                                <p className="font-bold">${part.cost}</p>
+                              </div>
+                            </div>
+                          ))}
+                          <div className="border-t my-4" />
+                          <div className="flex justify-between items-center font-bold">
+                            <span>Total Parts & Labor</span>
+                            <span>${repair.partsUsed.reduce((sum, part) => sum + part.cost * part.quantity, 0)}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ),
+                },
+                {
+                  id: "photos",
+                  label: "Photos",
+                  content: (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Photos</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {repair.images.length === 0 ? (
+                          <div className="text-center py-8 text-muted-foreground">
+                            <Camera className="w-12 h-12 mx-auto mb-4" />
+                            <p>No photos available for this repair</p>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {repair.images.map((image) => (
+                              <div key={image.id} className="space-y-2">
+                                <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
+                                  <Camera className="w-8 h-8 text-muted-foreground" />
+                                </div>
+                                <div>
+                                  <p className="font-medium text-sm">{image.description}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {new Date(image.uploadedAt).toLocaleString()}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ),
+                },
+              ]}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              className="space-y-6"
+            />
           </div>
 
           {/* Sidebar */}

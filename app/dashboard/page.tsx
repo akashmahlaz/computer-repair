@@ -85,17 +85,17 @@ export default function DashboardPage() {
     redirect("/sign-in")
   }
 
-  const getStatusColor = (status: string): "default" | "secondary" | "outline" | "destructive" => {
+  const getStatusColor = (status: string): "default" | "secondary" | "outline" | "primary" | "danger" | "success" | "warning" => {
     switch (status) {
       case "completed":
-        return "default"
+        return "success"
       case "processing":
       case "in-progress":
-        return "secondary"
+        return "warning"
       case "pending":
         return "outline"
       default:
-        return "outline"
+        return "secondary"
     }
   }
 
@@ -260,8 +260,8 @@ export default function DashboardPage() {
                     <div className="text-center py-8 text-gray-500">
                       <ShoppingCart className="mx-auto h-12 w-12 mb-4 opacity-50" />
                       <p>No orders yet</p>
-                      <Button className="mt-4" >
-                        <Link href="/products">Start Shopping</Link>
+                      <Button className="mt-4">
+                        <Link href="/products" className="flex items-center">Start Shopping</Link>
                       </Button>
                     </div>
                   )}
@@ -276,8 +276,8 @@ export default function DashboardPage() {
                   <CardTitle>Recent Repairs</CardTitle>
                   <CardDescription>Your repair requests</CardDescription>
                 </div>
-                <Button variant="outline" size="sm" >
-                  <Link href="/repairs">View All</Link>
+                <Button variant="outline" size="sm">
+                  <Link href="/repairs" className="flex items-center">View All</Link>
                 </Button>
               </CardHeader>
               <CardContent>
@@ -302,8 +302,8 @@ export default function DashboardPage() {
                     <div className="text-center py-8 text-gray-500">
                       <Wrench className="mx-auto h-12 w-12 mb-4 opacity-50" />
                       <p>No repair requests yet</p>
-                      <Button className="mt-4" >
-                        <Link href="/repair">Request Repair</Link>
+                      <Button className="mt-4">
+                        <Link href="/repair" className="flex items-center">Request Repair</Link>
                       </Button>
                     </div>
                   )}

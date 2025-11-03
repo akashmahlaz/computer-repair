@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card"
+import { Card } from "@/components/mobile"
 import { CheckCircle2, Clock, Shield, Users } from "lucide-react"
 
 const features = [

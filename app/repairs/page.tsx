@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from "react"
 import { useSession } from "@/lib/auth.client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Progress } from "@/components/ui/progress"
-import { Separator } from "@/components/ui/separator"
+import { Card, CardContent, CardHeader } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
+import { Input } from "@/components/mobile"
+import { Select } from "@/components/mobile"
+import type { SelectOption } from "@/components/mobile"
+import { Progress } from "@/components/mobile"
 import { toast } from "react-hot-toast"
 import { 
   Search, 
@@ -21,8 +21,7 @@ import {
   Eye,
   Calendar,
   DollarSign,
-  Phone,
-  Mail
+  Phone
 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -61,6 +60,18 @@ const urgencyColors = {
   high: "bg-orange-100 text-orange-800",
   urgent: "bg-red-100 text-red-800"
 }
+
+const statusFilterOptions: SelectOption[] = [
+  { value: "", label: "All Statuses" },
+  { value: "pending", label: "Pending Review" },
+  { value: "diagnosed", label: "Diagnosed" },
+  { value: "approved", label: "Approved" },
+  { value: "in_progress", label: "In Progress" },
+  { value: "completed", label: "Completed" },
+  { value: "ready_pickup", label: "Ready for Pickup" },
+  { value: "delivered", label: "Delivered" },
+  { value: "cancelled", label: "Cancelled" }
+]
 
 export default function RepairsPage() {
   const { data: session } = useSession()
@@ -155,19 +166,13 @@ export default function RepairsPage() {
                 />
               </div>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full md:w-48">
-                <SelectValue placeholder="Filter by status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
-                {Object.entries(statusConfig).map(([key, config]) => (
-                  <SelectItem key={key} value={key}>
-                    {config.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select 
+              value={statusFilter} 
+              onChange={(value) => setStatusFilter(value)}
+              options={statusFilterOptions}
+              placeholder="Filter by status"
+              className="w-full md:w-48"
+            />
           </div>
         </CardContent>
       </Card>
@@ -216,9 +221,7 @@ export default function RepairsPage() {
                         </Badge>
                       </div>
                       <p className="text-muted-foreground">
-                                              <div>
                         {repair.brand} {repair.deviceModel} ({repair.deviceType})
-                      </div>
                       </p>
                     </div>
                     <div className="text-right">
@@ -266,7 +269,7 @@ export default function RepairsPage() {
                     </div>
                   )}
 
-                  <Separator />
+                  <div className="border-t-2 border-gray-200 my-4"></div>
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -291,13 +294,12 @@ export default function RepairsPage() {
                     </div>
                     
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" asChild>
-                        <Link href={`/repairs/${repair._id}`}>
+                      <Button variant="outline" size="sm">
+                        <Link href={`/repairs/${repair._id}`} className="flex items-center">
                           <Eye className="h-4 w-4 mr-1" />
                           View Details
                         </Link>
                       </Button>
-                      
                       {(repair.status === "ready_pickup" || repair.status === "completed") && (
                         <Button size="sm" variant="outline">
                           <Phone className="h-4 w-4 mr-1" />

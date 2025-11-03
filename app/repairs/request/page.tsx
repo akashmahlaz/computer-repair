@@ -3,16 +3,17 @@
 import { useState } from "react"
 import { useSession } from "@/lib/auth.client"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/mobile"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Input } from "@/components/mobile"
+import { Label } from "@/components/mobile"
+import { Textarea } from "@/components/mobile"
+import { Select } from "@/components/mobile"
+import type { SelectOption } from "@/components/mobile"
+import { Checkbox } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { toast } from "react-hot-toast"
-import { Upload, X, Plus, Minus, Wrench, Smartphone, Monitor, Printer } from "lucide-react"
+import { Upload, X, Wrench, Smartphone, Monitor, Printer } from "lucide-react"
 
 const deviceTypes = [
   { value: "laptop", label: "Laptop", icon: Monitor },
@@ -45,6 +46,12 @@ const urgencyLevels = [
   { value: "medium", label: "Medium - Within 3 days", color: "bg-yellow-500" },
   { value: "high", label: "High - Within 24 hours", color: "bg-orange-500" },
   { value: "urgent", label: "Urgent - ASAP", color: "bg-red-500" }
+]
+
+const warrantyStatusOptions: SelectOption[] = [
+  { value: "active", label: "Active Warranty" },
+  { value: "expired", label: "Expired Warranty" },
+  { value: "unknown", label: "Unknown" }
 ]
 
 export default function RepairRequestPage() {
@@ -265,14 +272,19 @@ export default function RepairRequestPage() {
                 <Label className="mb-3 block">Common Issues (select all that apply)</Label>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
                   {commonIssues.map((issue) => (
-                    <Badge
+                    <button
                       key={issue}
-                      variant={formData.selectedIssues.includes(issue) ? "default" : "outline"}
-                      className="cursor-pointer justify-center py-2 px-3"
+                      type="button"
                       onClick={() => handleIssueToggle(issue)}
+                      className="touch-manipulation active:scale-95 transition-transform"
                     >
-                      {issue}
-                    </Badge>
+                      <Badge
+                        variant={formData.selectedIssues.includes(issue) ? "default" : "outline"}
+                        className="cursor-pointer justify-center py-2 px-3 w-full"
+                      >
+                        {issue}
+                      </Badge>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -371,16 +383,12 @@ export default function RepairRequestPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="warrantyStatus">Warranty Status</Label>
-                  <Select value={formData.warrantyStatus} onValueChange={(value) => handleInputChange("warrantyStatus", value)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select warranty status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active Warranty</SelectItem>
-                      <SelectItem value="expired">Expired Warranty</SelectItem>
-                      <SelectItem value="unknown">Unknown</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Select 
+                    value={formData.warrantyStatus} 
+                    onChange={(value) => handleInputChange("warrantyStatus", value)}
+                    options={warrantyStatusOptions}
+                    placeholder="Select warranty status"
+                  />
                 </div>
                 <div>
                   <Label htmlFor="estimatedValue">Estimated Device Value</Label>
@@ -406,29 +414,26 @@ export default function RepairRequestPage() {
               <div className="space-y-3">
                 <div className="flex items-center space-x-2">
                   <Checkbox
-                    id="backupNeeded"
                     checked={formData.backupNeeded}
                     onCheckedChange={(checked) => handleInputChange("backupNeeded", checked)}
                   />
-                  <Label htmlFor="backupNeeded">I need my data backed up before repair</Label>
+                  <Label>I need my data backed up before repair</Label>
                 </div>
 
                 <div className="flex items-center space-x-2">
                   <Checkbox
-                    id="dataRecovery"
                     checked={formData.dataRecovery}
                     onCheckedChange={(checked) => handleInputChange("dataRecovery", checked)}
                   />
-                  <Label htmlFor="dataRecovery">I need data recovery services</Label>
+                  <Label>I need data recovery services</Label>
                 </div>
 
                 <div className="flex items-center space-x-2">
                   <Checkbox
-                    id="dropoffPreferred"
                     checked={formData.dropoffPreferred}
                     onCheckedChange={(checked) => handleInputChange("dropoffPreferred", checked)}
                   />
-                  <Label htmlFor="dropoffPreferred">I prefer to drop off the device at your location</Label>
+                  <Label>I prefer to drop off the device at your location</Label>
                 </div>
               </div>
 

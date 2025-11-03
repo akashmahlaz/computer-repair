@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/card"
+import { Card } from "@/components/mobile"
 import { Wrench, Cpu, ShoppingBag, Zap } from "lucide-react"
 
 const services = [

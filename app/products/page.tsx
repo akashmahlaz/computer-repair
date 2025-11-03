@@ -1,9 +1,9 @@
 ﻿"use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { ShoppingCart } from "lucide-react"
 import { useCartStore } from "@/store/cart"
 import { toast } from "react-hot-toast"
@@ -78,9 +78,9 @@ export default function ProductsPage() {
                 <div className="flex items-center justify-between mb-4">
                   <p className="text-2xl font-bold">${product.price}</p>
                   {product.stock > 0 ? (
-                    <Badge>In Stock</Badge>
+                    <Badge variant="success">In Stock</Badge>
                   ) : (
-                    <Badge variant="destructive">Out of Stock</Badge>
+                    <Badge variant="danger">Out of Stock</Badge>
                   )}
                 </div>
                 <Button 

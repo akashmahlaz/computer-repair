@@ -1,9 +1,9 @@
 "use client"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/mobile"
 import { ArrowRight, Zap, Wrench, ShoppingCart, Star } from "lucide-react"
 import Link from "next/link"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/mobile"
 import Image from "next/image"
 
 export function Hero() {
@@ -35,15 +35,15 @@ export function Hero() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" asChild className="gap-2">
-                <Link href="/repair">
+              <Button size="lg" className="gap-2">
+                <Link href="/repair" className="flex items-center gap-2">
                   <Wrench className="w-4 h-4" />
                   Book Repair Now
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="gap-2">
-                <Link href="/products">
+              <Button size="lg" variant="outline" className="gap-2">
+                <Link href="/products" className="flex items-center gap-2">
                   <ShoppingCart className="w-4 h-4" />
                   Shop Products
                 </Link>

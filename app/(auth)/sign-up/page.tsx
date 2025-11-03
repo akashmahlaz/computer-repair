@@ -1,8 +1,8 @@
 "use client"
 
 import { signIn } from "@/lib/auth.client"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/mobile"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
 
 export default function SignUpPage() {
   const handleGoogleSignUp = async () => {

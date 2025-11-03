@@ -21,7 +21,7 @@ import {
   FolderTree,
   ShieldCheck
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/mobile"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,8 +29,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Badge } from "@/components/ui/badge"
+} from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { useCartStore } from "@/store/cart"
 
 export function Navbar() {
@@ -90,7 +90,7 @@ export function Navbar() {
             {/* User Menu or Auth Button */}
             {session?.user ? (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
+                <DropdownMenuTrigger >
                   <Button variant="ghost" size="sm" className="gap-2">
                     <User className="w-4 h-4" />
                     <span className="hidden sm:inline">
@@ -101,25 +101,25 @@ export function Navbar() {
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem >
                     <Link href="/dashboard" className="flex items-center gap-2">
                       <User className="w-4 h-4" />
                       Dashboard
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem >
                     <Link href="/orders" className="flex items-center gap-2">
                       <Package className="w-4 h-4" />
                       My Orders
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem >
                     <Link href="/repairs" className="flex items-center gap-2">
                       <Wrench className="w-4 h-4" />
                       My Repairs
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem >
                     <Link href="/profile" className="flex items-center gap-2">
                       <Settings className="w-4 h-4" />
                       Settings
@@ -133,43 +133,43 @@ export function Navbar() {
                         <ShieldCheck className="w-4 h-4" />
                         Admin Functions
                       </DropdownMenuLabel>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin" className="flex items-center gap-2">
                           <LayoutDashboard className="w-4 h-4" />
                           Admin Dashboard
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/products" className="flex items-center gap-2">
                           <Package className="w-4 h-4" />
                           Manage Products
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/brands" className="flex items-center gap-2">
                           <Tags className="w-4 h-4" />
                           Manage Brands
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/categories" className="flex items-center gap-2">
                           <FolderTree className="w-4 h-4" />
                           Manage Categories
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/repairs" className="flex items-center gap-2">
                           <Wrench className="w-4 h-4" />
                           Manage Repairs
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/customers" className="flex items-center gap-2">
                           <Users className="w-4 h-4" />
                           Manage Customers
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+                      <DropdownMenuItem >
                         <Link href="/admin/analytics" className="flex items-center gap-2">
                           <BarChart3 className="w-4 h-4" />
                           Analytics
@@ -186,7 +186,7 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button asChild className="hidden sm:inline-flex">
+              <Button className="hidden sm:inline-flex">
                 <Link href="/sign-in" className="gap-2">
                   <LogIn className="w-4 h-4" />
                   Sign In
@@ -195,7 +195,7 @@ export function Navbar() {
             )}
 
             {/* Emergency Repair Button */}
-            <Button asChild className="hidden lg:inline-flex bg-red-600 rounded-4xl p-6 text-white hover:bg-red-700">
+            <Button className="hidden lg:inline-flex bg-red-600 rounded-4xl p-6 text-white hover:bg-red-700">
               <Link href="tel:+919915478886" className="gap-2">
                 <Phone className="w-4 h-4" />
                 Emergency Repair
@@ -228,14 +228,14 @@ export function Navbar() {
               Contact
             </Link>
             {!session?.user && (
-              <Button asChild className="w-full">
+              <Button className="w-full">
                 <Link href="/sign-in" className="gap-2">
                   <LogIn className="w-4 h-4" />
                   Sign In
                 </Link>
               </Button>
             )}
-            <Button asChild className="w-1/2 p-6 rounded-4xl bg-red-600 hover:bg-red-700">
+            <Button className="w-1/2 p-6 rounded-4xl bg-red-600 hover:bg-red-700">
               <Link href="tel:+919915478886" className="gap-2">
                 <Phone className="w-4 h-4" />
                 Emergency Repair

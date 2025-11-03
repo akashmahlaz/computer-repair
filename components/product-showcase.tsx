@@ -1,9 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { Star, ShoppingCart, Heart, Eye, ArrowRight, Sparkles } from "lucide-react"
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
@@ -169,10 +169,9 @@ export function ProductShowcase() {
                   <Button 
                     size="sm" 
                     variant="secondary" 
-                    className="h-9 w-9 p-0 shadow-lg hover:scale-110 transition-transform" 
-                    asChild
+                    className="h-9 w-9 p-0 shadow-lg hover:scale-110 transition-transform"
                   >
-                    <Link href={`/products/${product.slug}`}>
+                    <Link href={`/products/${product.slug}`} className="flex items-center justify-center h-full w-full">
                       <Eye className="w-4 h-4" />
                     </Link>
                   </Button>
@@ -180,12 +179,12 @@ export function ProductShowcase() {
                 
                 {/* Stock Indicator */}
                 {product.stock <= 5 && product.stock > 0 && (
-                  <Badge variant="destructive" className="absolute bottom-3 left-3 shadow-lg animate-pulse">
+                  <Badge variant="warning" className="absolute bottom-3 left-3 shadow-lg animate-pulse">
                     Only {product.stock} left
                   </Badge>
                 )}
                 {product.stock === 0 && (
-                  <Badge variant="destructive" className="absolute bottom-3 left-3 shadow-lg">
+                  <Badge variant="danger" className="absolute bottom-3 left-3 shadow-lg">
                     Out of Stock
                   </Badge>
                 )}
@@ -211,7 +210,7 @@ export function ProductShowcase() {
                   
                   {/* Product Name */}
                   <Link href={`/products/${product.slug}`}>
-                    <h3 className="font-semibold text-foreground line-clamp-2 hover:text-primary transition-colors min-h-[3rem]">
+                    <h3 className="font-semibold text-foreground line-clamp-2 hover:text-primary transition-colors min-h-12">
                       {product.name}
                     </h3>
                   </Link>
@@ -267,8 +266,8 @@ export function ProductShowcase() {
             <p className="text-lg text-muted-foreground mb-6">
               Check back soon for amazing deals!
             </p>
-            <Button size="lg" asChild>
-              <Link href="/products">Browse All Products</Link>
+            <Button size="lg">
+              <Link href="/products" className="flex items-center">Browse All Products</Link>
             </Button>
           </div>
         )}
@@ -276,7 +275,7 @@ export function ProductShowcase() {
         {/* Brand Showcase */}
         {featuredProducts.length > 0 && (
           <div className="mb-16 animate-fade-in" style={{ animationDelay: "400ms" }}>
-            <h3 className="text-3xl font-bold text-center mb-8 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+            <h3 className="text-3xl font-bold text-center mb-8 bg-linear-to-r from-foreground to-foreground/70 bg-clip-text">
               Shop by Brand
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
@@ -299,8 +298,8 @@ export function ProductShowcase() {
         {/* CTA Section */}
         {featuredProducts.length > 0 && (
           <div className="text-center animate-fade-in" style={{ animationDelay: "500ms" }}>
-            <Button size="lg" className="px-8 py-6 text-lg font-semibold hover:scale-105 transition-transform shadow-lg" asChild>
-              <Link href="/products">
+            <Button size="lg" className="px-8 py-6 text-lg font-semibold hover:scale-105 transition-transform shadow-lg">
+              <Link href="/products" className="flex items-center">
                 View All Products
                 <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
               </Link>

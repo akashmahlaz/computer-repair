@@ -9,3 +9,10 @@ export type { SelectOption } from "./Select"
 export { Switch, SwitchGroup } from "./Switch"
 export { Tabs, Accordion } from "./Tabs"
 export { Label, RadioGroup, RadioGroupItem, Checkbox } from "./FormElements"
+export { Progress } from "./progress"
+export type { ProgressProps } from "./progress"
+export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./Table"
+export { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "./Dialog"
+export { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from "./DropdownMenu"
+
+

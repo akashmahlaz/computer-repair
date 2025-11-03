@@ -3,19 +3,14 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth.client"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
+import { Button } from "@/components/mobile"
+import { Input } from "@/components/mobile"
+import { Label } from "@/components/mobile"
+import { Textarea } from "@/components/mobile"
+import { Select } from "@/components/mobile"
+import type { SelectOption } from "@/components/mobile"
+import { Badge } from "@/components/mobile"
 import { 
   Wrench, 
   Upload, 
@@ -29,40 +24,65 @@ import {
 import { toast } from "react-hot-toast"
 import Link from "next/link"
 
-const deviceTypes = [
-  "Laptop",
-  "Desktop Computer", 
-  "Gaming PC",
-  "All-in-One PC",
-  "Tablet",
-  "Smartphone",
-  "Monitor",
-  "Printer",
-  "Router/Networking",
-  "External Hard Drive",
-  "Other"
+const deviceTypeOptions: SelectOption[] = [
+  { value: "Laptop", label: "Laptop" },
+  { value: "Desktop Computer", label: "Desktop Computer" },
+  { value: "Gaming PC", label: "Gaming PC" },
+  { value: "All-in-One PC", label: "All-in-One PC" },
+  { value: "Tablet", label: "Tablet" },
+  { value: "Smartphone", label: "Smartphone" },
+  { value: "Monitor", label: "Monitor" },
+  { value: "Printer", label: "Printer" },
+  { value: "Router/Networking", label: "Router/Networking" },
+  { value: "External Hard Drive", label: "External Hard Drive" },
+  { value: "Other", label: "Other" }
 ]
 
-const commonBrands = [
-  "Dell", "HP", "Lenovo", "ASUS", "Acer", "MSI", "Apple", "Microsoft",
-  "Samsung", "LG", "Sony", "Toshiba", "Alienware", "Other"
+const brandOptions: SelectOption[] = [
+  { value: "Dell", label: "Dell" },
+  { value: "HP", label: "HP" },
+  { value: "Lenovo", label: "Lenovo" },
+  { value: "ASUS", label: "ASUS" },
+  { value: "Acer", label: "Acer" },
+  { value: "MSI", label: "MSI" },
+  { value: "Apple", label: "Apple" },
+  { value: "Microsoft", label: "Microsoft" },
+  { value: "Samsung", label: "Samsung" },
+  { value: "LG", label: "LG" },
+  { value: "Sony", label: "Sony" },
+  { value: "Toshiba", label: "Toshiba" },
+  { value: "Alienware", label: "Alienware" },
+  { value: "Other", label: "Other" }
 ]
 
-const issueCategories = [
-  "Won't turn on",
-  "Blue screen/crashes",
-  "Running slow",
-  "Virus/malware",
-  "Hardware replacement",
-  "Screen issues",
-  "Keyboard/touchpad",
-  "Overheating",
-  "No internet/WiFi", 
-  "Data recovery",
-  "Software installation",
-  "Password reset",
-  "Custom build/upgrade",
-  "Other"
+const issueCategories: SelectOption[] = [
+  { value: "Won't turn on", label: "Won't turn on" },
+  { value: "Blue screen/crashes", label: "Blue screen/crashes" },
+  { value: "Running slow", label: "Running slow" },
+  { value: "Virus/malware", label: "Virus/malware" },
+  { value: "Hardware replacement", label: "Hardware replacement" },
+  { value: "Screen issues", label: "Screen issues" },
+  { value: "Keyboard/touchpad", label: "Keyboard/touchpad" },
+  { value: "Overheating", label: "Overheating" },
+  { value: "No internet/WiFi", label: "No internet/WiFi" },
+  { value: "Data recovery", label: "Data recovery" },
+  { value: "Software installation", label: "Software installation" },
+  { value: "Password reset", label: "Password reset" },
+  { value: "Custom build/upgrade", label: "Custom build/upgrade" },
+  { value: "Other", label: "Other" }
+]
+
+const urgencyOptions: SelectOption[] = [
+  { value: "low", label: "Low - Can wait a few days" },
+  { value: "medium", label: "Medium - Within 24-48 hours" },
+  { value: "high", label: "High - Same day preferred" },
+  { value: "urgent", label: "Urgent - ASAP (additional fees may apply)" }
+]
+
+const contactMethodOptions: SelectOption[] = [
+  { value: "phone", label: "Phone Call" },
+  { value: "sms", label: "Text Message" },
+  { value: "email", label: "Email" }
 ]
 
 export default function RepairRequestPage() {
@@ -146,11 +166,11 @@ export default function RepairRequestPage() {
             <p className="text-muted-foreground">
               Please sign in to submit a repair request and track your device.
             </p>
-            <Button asChild className="w-full">
-              <Link href="/auth/sign-in">
+            <Link href="/auth/sign-in">
+              <Button className="w-full">
                 Sign In
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
@@ -183,29 +203,21 @@ export default function RepairRequestPage() {
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="deviceType">Device Type *</Label>
-                      <Select value={formData.deviceType} onValueChange={(value) => handleInputChange("deviceType", value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select device type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {deviceTypes.map((type) => (
-                            <SelectItem key={type} value={type}>{type}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Select 
+                        value={formData.deviceType} 
+                        onChange={(value) => handleInputChange("deviceType", value)}
+                        options={deviceTypeOptions}
+                        placeholder="Select device type"
+                      />
                     </div>
                     <div>
                       <Label htmlFor="brand">Brand *</Label>
-                      <Select value={formData.brand} onValueChange={(value) => handleInputChange("brand", value)}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select brand" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {commonBrands.map((brand) => (
-                            <SelectItem key={brand} value={brand}>{brand}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Select 
+                        value={formData.brand} 
+                        onChange={(value) => handleInputChange("brand", value)}
+                        options={brandOptions}
+                        placeholder="Select brand"
+                      />
                     </div>
                   </div>
                   <div>
@@ -230,16 +242,12 @@ export default function RepairRequestPage() {
                 <CardContent className="space-y-4">
                   <div>
                     <Label htmlFor="issueCategory">Issue Category</Label>
-                    <Select value={formData.issueCategory} onValueChange={(value) => handleInputChange("issueCategory", value)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select issue category" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {issueCategories.map((category) => (
-                          <SelectItem key={category} value={category}>{category}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Select 
+                      value={formData.issueCategory} 
+                      onChange={(value) => handleInputChange("issueCategory", value)}
+                      options={issueCategories}
+                      placeholder="Select issue category"
+                    />
                   </div>
                   <div>
                     <Label htmlFor="issueDescription">Detailed Description *</Label>
@@ -254,17 +262,11 @@ export default function RepairRequestPage() {
                   </div>
                   <div>
                     <Label htmlFor="urgency">Urgency Level</Label>
-                    <Select value={formData.urgency} onValueChange={(value) => handleInputChange("urgency", value)}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="low">Low - Can wait a few days</SelectItem>
-                        <SelectItem value="medium">Medium - Within 24-48 hours</SelectItem>
-                        <SelectItem value="high">High - Same day preferred</SelectItem>
-                        <SelectItem value="urgent">Urgent - ASAP (additional fees may apply)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Select 
+                      value={formData.urgency} 
+                      onChange={(value) => handleInputChange("urgency", value)}
+                      options={urgencyOptions}
+                    />
                   </div>
                 </CardContent>
               </Card>
@@ -298,7 +300,7 @@ export default function RepairRequestPage() {
                           </div>
                           <Button
                             type="button"
-                            variant="destructive"
+                            variant="danger"
                             size="sm"
                             className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 opacity-0 group-hover:opacity-100 transition-opacity"
                             onClick={() => removeImage(index)}
@@ -332,16 +334,11 @@ export default function RepairRequestPage() {
                   </div>
                   <div>
                     <Label htmlFor="preferredContact">Preferred Contact Method</Label>
-                    <Select value={formData.preferredContact} onValueChange={(value) => handleInputChange("preferredContact", value)}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="phone">Phone Call</SelectItem>
-                        <SelectItem value="sms">Text Message</SelectItem>
-                        <SelectItem value="email">Email</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Select 
+                      value={formData.preferredContact} 
+                      onChange={(value) => handleInputChange("preferredContact", value)}
+                      options={contactMethodOptions}
+                    />
                   </div>
                 </CardContent>
               </Card>

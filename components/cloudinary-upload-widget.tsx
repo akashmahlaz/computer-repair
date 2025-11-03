@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/mobile"
 import { Upload, X } from "lucide-react"
 import { toast } from "sonner"
 
@@ -150,7 +150,7 @@ export function CloudinaryUploadWidget({
               </div>
               <Button
                 type="button"
-                variant="destructive"
+                variant="danger"
                 size="sm"
                 className="absolute top-2 right-2 h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
                 onClick={() => removeImage(index)}
