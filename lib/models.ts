@@ -45,6 +45,18 @@ const userSchema = new Schema<IUser>({
 }, { timestamps: true })
 
 // Product Model
+export interface IProductVariant {
+  _id?: string
+  name: string
+  sku: string
+  price: number
+  comparePrice?: number
+  stock: number
+  images?: string[]
+  attributes?: Record<string, string>
+  status: "active" | "inactive" | "out-of-stock"
+}
+
 export interface IProduct extends Document {
   _id: string
   name: string
@@ -62,6 +74,9 @@ export interface IProduct extends Document {
   specifications: Record<string, string>
   features: string[]
   tags: string[]
+  hasVariants: boolean
+  defaultVariant?: string
+  variants: IProductVariant[]
   rating?: number
   reviewCount?: number
   status: "active" | "inactive" | "discontinued"
@@ -69,8 +84,9 @@ export interface IProduct extends Document {
   trending: boolean
   seo: {
     slug: string
-    metaTitle?: string
-    metaDescription?: string
+    title?: string
+    description?: string
+    keywords?: string[]
   }
   createdAt: Date
   updatedAt: Date
@@ -92,6 +108,24 @@ const productSchema = new Schema<IProduct>({
   specifications: { type: Map, of: String, default: {} },
   features: [{ type: String }],
   tags: [{ type: String }],
+  hasVariants: { type: Boolean, default: false },
+  defaultVariant: { type: String },
+  variants: [
+    {
+      name: { type: String, required: true },
+      sku: { type: String, required: true },
+      price: { type: Number, required: true },
+      comparePrice: { type: Number },
+      stock: { type: Number, required: true, default: 0 },
+      images: [{ type: String }],
+      attributes: { type: Map, of: String, default: {} },
+      status: {
+        type: String,
+        enum: ["active", "inactive", "out-of-stock"],
+        default: "active",
+      },
+    },
+  ],
   rating: { type: Number, min: 0, max: 5 },
   reviewCount: { type: Number, default: 0 },
   status: { 
@@ -103,8 +137,9 @@ const productSchema = new Schema<IProduct>({
   trending: { type: Boolean, default: false },
   seo: {
     slug: { type: String, required: true },
-    metaTitle: { type: String },
-    metaDescription: { type: String }
+    title: { type: String },
+    description: { type: String },
+    keywords: [{ type: String }]
   }
 }, { timestamps: true })
 
