@@ -5,24 +5,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/mobile"
 import { Badge } from "@/components/mobile"
 import { Input } from "@/components/mobile"
-import { Label } from "@/components/mobile"
-import { Textarea } from "@/components/mobile"
 import { Select } from "@/components/mobile"
 import type { SelectOption } from "@/components/mobile"
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/mobile"
-import { Dialog } from "@/components/mobile"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/mobile"
 import { 
   Search, 
   Filter, 
   Eye, 
-  Edit, 
   Wrench, 
   User, 
   Clock,
   CheckCircle,
   AlertTriangle,
-  DollarSign,
-  Calendar,
   Phone
 } from "lucide-react"
 
@@ -116,11 +111,9 @@ const repairs = [
 
 const repairStatuses = ["All", "pending", "in-progress", "completed", "cancelled"]
 const priorities = ["All", "low", "medium", "high", "urgent"]
-const technicians = ["Unassigned", "Tech A", "Tech B", "Tech C"]
 
 const repairStatusOptions: SelectOption[] = repairStatuses.map(status => ({ value: status, label: status }))
 const priorityOptions: SelectOption[] = priorities.map(priority => ({ value: priority, label: priority }))
-const technicianOptions: SelectOption[] = technicians.map(tech => ({ value: tech, label: tech }))
 
 export default function AdminRepairs() {
   const [searchTerm, setSearchTerm] = useState("")
@@ -128,7 +121,6 @@ export default function AdminRepairs() {
   const [selectedPriority, setSelectedPriority] = useState("All")
   const [selectedRepair, setSelectedRepair] = useState<typeof repairs[0] | null>(null)
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false)
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   const filteredRepairs = repairs.filter(repair => {
     const matchesSearch = 
@@ -370,13 +362,13 @@ export default function AdminRepairs() {
                     </Button>
                     <Button 
                       variant="ghost" 
-                      size="sm" 
+                      size="sm"
                       onClick={() => {
                         setSelectedRepair(repair)
-                        setIsEditDialogOpen(true)
+                        setIsViewDialogOpen(true)
                       }}
                     >
-                      <Edit className="h-4 w-4" />
+                      <Eye className="h-4 w-4" />
                     </Button>
                   </div>
                 </TableCell>
@@ -388,202 +380,102 @@ export default function AdminRepairs() {
 
       {/* View Repair Dialog */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        {selectedRepair && (
-          <div className="space-y-4 max-h-[400px] overflow-y-auto">
-                              <div>
-                                <p className="text-sm font-medium">Customer Information</p>
-                                <div className="space-y-1">
-                                  <p className="text-sm">{selectedRepair.customer.name}</p>
-                                  <p className="text-sm text-muted-foreground">{selectedRepair.customer.email}</p>
-                                  <p className="text-sm text-muted-foreground flex items-center">
-                                    <Phone className="mr-1 h-3 w-3" />
-                                    {selectedRepair.customer.phone}
-                                  </p>
-                                </div>
-                              </div>
-                              <div>
-                                <p className="text-sm font-medium">Device Information</p>
-                                <div className="space-y-1">
-                                  <p className="text-sm">{selectedRepair.device.type}</p>
-                                  <p className="text-sm text-muted-foreground">{selectedRepair.device.brand} {selectedRepair.device.model}</p>
-                                  <p className="text-sm text-muted-foreground">S/N: {selectedRepair.device.serialNumber}</p>
-                                </div>
-                              </div>
-                            </div>
-                            
-                            <div>
-                              <p className="text-sm font-medium mb-2">Issue & Description</p>
-                              <div className="border rounded-lg p-3">
-                                <p className="font-medium">{selectedRepair.issue}</p>
-                                <p className="text-sm text-muted-foreground mt-1">{selectedRepair.description}</p>
-                              </div>
-                            </div>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Repair Details</DialogTitle>
+            <DialogDescription>View complete repair information</DialogDescription>
+          </DialogHeader>
+          {selectedRepair && (
+            <div className="space-y-4 max-h-[400px] overflow-y-auto">
+              <div>
+                <p className="text-sm font-medium">Customer Information</p>
+                <div className="space-y-1">
+                  <p className="text-sm">{selectedRepair.customer.name}</p>
+                  <p className="text-sm text-muted-foreground">{selectedRepair.customer.email}</p>
+                  <p className="text-sm text-muted-foreground flex items-center">
+                    <Phone className="mr-1 h-3 w-3" />
+                    {selectedRepair.customer.phone}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-medium">Device Information</p>
+                <div className="space-y-1">
+                  <p className="text-sm">{selectedRepair.device.type}</p>
+                  <p className="text-sm text-muted-foreground">{selectedRepair.device.brand} {selectedRepair.device.model}</p>
+                  <p className="text-sm text-muted-foreground">S/N: {selectedRepair.device.serialNumber}</p>
+                </div>
+              </div>
+            
+              <div>
+                <p className="text-sm font-medium mb-2">Issue & Description</p>
+                <div className="border rounded-lg p-3">
+                  <p className="font-medium">{selectedRepair.issue}</p>
+                  <p className="text-sm text-muted-foreground mt-1">{selectedRepair.description}</p>
+                </div>
+              </div>
 
-                            {selectedRepair.diagnosis && (
-                              <div>
-                                <p className="text-sm font-medium mb-2">Diagnosis</p>
-                                <div className="border rounded-lg p-3">
-                                  <p className="text-sm">{selectedRepair.diagnosis}</p>
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="grid grid-cols-2 gap-4">
-                              <div>
-                                <p className="text-sm font-medium">Status & Priority</p>
-                                <div className="space-y-2">
-                                  <div className="flex items-center space-x-2">
-                                    <Badge variant={getStatusColor(selectedRepair.status) as any}>
-                                      {selectedRepair.status}
-                                    </Badge>
-                                    <Badge variant={getPriorityColor(selectedRepair.priority) as any}>
-                                      {selectedRepair.priority}
-                                    </Badge>
-                                  </div>
-                                  {selectedRepair.technician && (
-                                    <p className="text-sm text-muted-foreground">Assigned to: {selectedRepair.technician}</p>
-                                  )}
-                                </div>
-                              </div>
-                              <div>
-                                <p className="text-sm font-medium">Cost & Timeline</p>
-                                <div className="space-y-1">
-                                  <p className="text-sm">
-                                    Cost: {selectedRepair.actualCost ? `$${selectedRepair.actualCost}` : selectedRepair.estimatedCost ? `~$${selectedRepair.estimatedCost}` : 'TBD'}
-                                  </p>
-                                  <p className="text-sm text-muted-foreground">
-                                    Labor: {selectedRepair.laborHours}h
-                                  </p>
-                                  <p className="text-sm text-muted-foreground">
-                                    Created: {new Date(selectedRepair.createdAt).toLocaleDateString()}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-
-                            {selectedRepair.partsUsed.length > 0 && (
-                              <div>
-                                <p className="text-sm font-medium mb-2">Parts Used</p>
-                                <div className="border rounded-lg p-3">
-                                  <ul className="space-y-1">
-                                    {selectedRepair.partsUsed.map((part, index) => (
-                                      <li key={index} className="text-sm flex items-center">
-                                        <div className="h-1.5 w-1.5 rounded-full bg-primary mr-2" />
-                                        {part}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </DialogContent>
-                    </Dialog>
-                    
-                    <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" size="sm" onClick={() => setSelectedRepair(repair)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[500px]">
-                        <DialogHeader>
-                          <DialogTitle>Edit Repair</DialogTitle>
-                          <DialogDescription>
-                            Update repair details and status
-                          </DialogDescription>
-                        </DialogHeader>
-                        {selectedRepair && (
-                          <div className="grid gap-4 py-4">
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="grid gap-2">
-                                <Label htmlFor="status">Status</Label>
-                                <Select defaultValue={selectedRepair.status}>
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="pending">Pending</SelectItem>
-                                    <SelectItem value="in-progress">In Progress</SelectItem>
-                                    <SelectItem value="completed">Completed</SelectItem>
-                                    <SelectItem value="cancelled">Cancelled</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                              <div className="grid gap-2">
-                                <Label htmlFor="priority">Priority</Label>
-                                <Select defaultValue={selectedRepair.priority}>
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="low">Low</SelectItem>
-                                    <SelectItem value="medium">Medium</SelectItem>
-                                    <SelectItem value="high">High</SelectItem>
-                                    <SelectItem value="urgent">Urgent</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                            <div className="grid gap-2">
-                              <Label htmlFor="technician">Technician</Label>
-                              <Select defaultValue={selectedRepair.technician || "Unassigned"}>
-                                <SelectTrigger>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {technicians.map(tech => (
-                                    <SelectItem key={tech} value={tech}>{tech}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="grid gap-2">
-                                <Label htmlFor="estimated-cost">Estimated Cost ($)</Label>
-                                <Input 
-                                  id="estimated-cost" 
-                                  type="number" 
-                                  defaultValue={selectedRepair.estimatedCost || ""} 
-                                />
-                              </div>
-                              <div className="grid gap-2">
-                                <Label htmlFor="actual-cost">Actual Cost ($)</Label>
-                                <Input 
-                                  id="actual-cost" 
-                                  type="number" 
-                                  defaultValue={selectedRepair.actualCost || ""} 
-                                />
-                              </div>
-                            </div>
-                            <div className="grid gap-2">
-                              <Label htmlFor="diagnosis">Diagnosis</Label>
-                              <Textarea 
-                                id="diagnosis" 
-                                placeholder="Enter diagnosis details..."
-                                defaultValue={selectedRepair.diagnosis}
-                              />
-                            </div>
-                          </div>
-                        )}
-                        <DialogFooter>
-                          <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                            Cancel
-                          </Button>
-                          <Button type="submit" onClick={() => setIsEditDialogOpen(false)}>
-                            Save Changes
-                          </Button>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
+              {selectedRepair.diagnosis && (
+                <div>
+                  <p className="text-sm font-medium mb-2">Diagnosis</p>
+                  <div className="border rounded-lg p-3">
+                    <p className="text-sm">{selectedRepair.diagnosis}</p>
                   </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium">Status & Priority</p>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <Badge variant={getStatusColor(selectedRepair.status)}>
+                        {selectedRepair.status}
+                      </Badge>
+                      <Badge variant={getPriorityColor(selectedRepair.priority)}>
+                        {selectedRepair.priority}
+                      </Badge>
+                    </div>
+                    {selectedRepair.technician && (
+                      <p className="text-sm text-muted-foreground">Assigned to: {selectedRepair.technician}</p>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm font-medium">Cost & Timeline</p>
+                  <div className="space-y-1">
+                    <p className="text-sm">
+                      Cost: {selectedRepair.actualCost ? `$${selectedRepair.actualCost}` : selectedRepair.estimatedCost ? `~$${selectedRepair.estimatedCost}` : 'TBD'}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Labor: {selectedRepair.laborHours}h
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Created: {new Date(selectedRepair.createdAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {selectedRepair.partsUsed.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium mb-2">Parts Used</p>
+                  <div className="border rounded-lg p-3">
+                    <ul className="space-y-1">
+                      {selectedRepair.partsUsed.map((part, index) => (
+                        <li key={index} className="text-sm flex items-center">
+                          <div className="h-1.5 w-1.5 rounded-full bg-primary mr-2" />
+                          {part}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

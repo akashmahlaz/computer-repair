@@ -121,15 +121,14 @@ export function ProductShowcase() {
 
         {/* Featured Products Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
-          {featuredProducts.map((product, index) => (
+          {featuredProducts.map((product) => (
             <Card 
               key={product._id} 
               className="group hover:shadow-2xl transition-all duration-300 overflow-hidden border-2 hover:border-primary/50 animate-fade-in"
-              style={{ animationDelay: `${index * 100}ms` }}
             >
               <div className="relative">
                 {/* Product Image */}
-                <div className="aspect-square bg-gradient-to-br from-secondary/30 to-secondary/10 overflow-hidden">
+                <div className="aspect-square bg-linear-to-br from-secondary/30 to-secondary/10 overflow-hidden">
                   {product.images[0] ? (
                     <img 
                       src={product.images[0]} 
@@ -142,12 +141,12 @@ export function ProductShowcase() {
                     </div>
                   )}
                   {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
                 
                 {/* Discount Badge */}
                 {product.comparePrice && product.comparePrice > product.price && (
-                  <Badge className="absolute top-3 left-3 bg-gradient-to-r from-red-500 to-red-600 shadow-lg px-3 py-1">
+                  <Badge className="absolute top-3 left-3 bg-linear-to-r from-red-500 to-red-600 shadow-lg px-3 py-1">
                     Save ${(product.comparePrice - product.price).toFixed(0)}
                   </Badge>
                 )}

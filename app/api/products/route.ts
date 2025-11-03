@@ -45,8 +45,8 @@ export async function GET(request: Request) {
 
     if (minPrice || maxPrice) {
       query.price = {};
-      if (minPrice) query.price.$gte = Number(minPrice);
-      if (maxPrice) query.price.$lte = Number(maxPrice);
+      if (minPrice) (query.price as { $gte?: number; $lte?: number }).$gte = Number(minPrice);
+      if (maxPrice) (query.price as { $gte?: number; $lte?: number }).$lte = Number(maxPrice);
     }
 
     if (inStock === "true") {
