@@ -10,12 +10,14 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      <Hero />
-      <Services />
-      <ProductShowcase />
-      <Features />
-      <CTA />
-      <Footer />
+      <div className="pt-20">
+        <Hero />
+        <Services />
+        <ProductShowcase />
+        <Features />
+        <CTA />
+        <Footer />
+      </div>
     </main>
   )
 }

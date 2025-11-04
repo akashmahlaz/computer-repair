@@ -3,25 +3,17 @@
 import { useState } from "react"
 import { useSession, signOut } from "@/lib/auth.client"
 import Link from "next/link"
+import { cn } from "@/lib/utils"
+import { Menu, MenuItem, HoveredLink } from "@/components/ui/navbar-menu"
 import { 
-  Menu, 
-  X, 
   ShoppingCart, 
   User, 
-  Settings, 
-  Package, 
-  Wrench, 
   LogOut,
-  LogIn,
   Phone,
-  LayoutDashboard,
-  Users,
-  BarChart3,
-  Tags,
-  FolderTree,
-  ShieldCheck
+  Wrench,
+  Menu as MenuIcon
 } from "lucide-react"
-import { Button } from "@/components/mobile"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,221 +21,222 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/mobile"
-import { Badge } from "@/components/mobile"
+} from "@/components/ui/dropdown-menu"
+import { Badge } from "@/components/ui/badge"
 import { useCartStore } from "@/store/cart"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
-  const { data: session, isPending } = useSession()
+  const [active, setActive] = useState<string | null>(null)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const { data: session } = useSession()
   const { itemCount } = useCartStore()
 
-  // Type-safe role check
   const user = session?.user as { role?: string } | undefined
   const isAdmin = user?.role === "admin"
 
   return (
-    <header className="fixed rounded-4xl mt-4 border border-gray-300 top-0 w-full z-50 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-lg">🔧</span>
-            </div>
-            <span className="font-bold text-sm text-foreground hidden sm:inline">
-              Sunny&apos;s Computer Repair
-            </span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link href="/products" className="text-foreground hover:text-primary transition-colors">
-              Products
-            </Link>
-            <Link href="/services" className="text-foreground hover:text-primary transition-colors">
-              Services
-            </Link>
-            <Link href="/repair" className="text-foreground hover:text-primary transition-colors">
-              Repair Request
-            </Link>
-            <Link href="/about" className="text-foreground hover:text-primary transition-colors">
-              About
-            </Link>
-            <Link href="/contact" className="text-foreground hover:text-primary transition-colors">
-              Contact
-            </Link>
-          </nav>
-
-          {/* Right Side Actions */}
-          <div className="flex items-center gap-3">
-            {/* Cart Button */}
-            <Link href="/cart" className="relative p-2 hover:bg-muted rounded-lg transition-colors">
-              <ShoppingCart className="w-5 h-5" />
-              {itemCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs">
-                  {itemCount}
-                </Badge>
-              )}
-            </Link>
-
-            {/* User Menu or Auth Button */}
-            {session?.user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger >
-                  <Button variant="ghost" size="sm" className="gap-2">
-                    <User className="w-4 h-4" />
-                    <span className="hidden sm:inline">
-                      {session.user.name || session.user.email}
-                    </span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem >
-                    <Link href="/dashboard" className="flex items-center gap-2">
-                      <User className="w-4 h-4" />
-                      Dashboard
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem >
-                    <Link href="/orders" className="flex items-center gap-2">
-                      <Package className="w-4 h-4" />
-                      My Orders
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem >
-                    <Link href="/repairs" className="flex items-center gap-2">
-                      <Wrench className="w-4 h-4" />
-                      My Repairs
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem >
-                    <Link href="/profile" className="flex items-center gap-2">
-                      <Settings className="w-4 h-4" />
-                      Settings
-                    </Link>
-                  </DropdownMenuItem>
-                  
-                  {isAdmin && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuLabel className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4" />
-                        Admin Functions
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem >
-                        <Link href="/admin" className="flex items-center gap-2">
-                          <LayoutDashboard className="w-4 h-4" />
-                          Admin Dashboard
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/products" className="flex items-center gap-2">
-                          <Package className="w-4 h-4" />
-                          Manage Products
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/brands" className="flex items-center gap-2">
-                          <Tags className="w-4 h-4" />
-                          Manage Brands
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/categories" className="flex items-center gap-2">
-                          <FolderTree className="w-4 h-4" />
-                          Manage Categories
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/repairs" className="flex items-center gap-2">
-                          <Wrench className="w-4 h-4" />
-                          Manage Repairs
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/customers" className="flex items-center gap-2">
-                          <Users className="w-4 h-4" />
-                          Manage Customers
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem >
-                        <Link href="/admin/analytics" className="flex items-center gap-2">
-                          <BarChart3 className="w-4 h-4" />
-                          Analytics
-                        </Link>
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => signOut()} className="flex items-center gap-2">
-                    <LogOut className="w-4 h-4" />
-                    Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Button className="hidden sm:inline-flex">
-                <Link href="/sign-in" className="gap-2">
-                  <LogIn className="w-4 h-4" />
-                  Sign In
-                </Link>
-              </Button>
-            )}
-
-            {/* Emergency Repair Button */}
-            <Button className="hidden lg:inline-flex bg-red-600 rounded-4xl p-6 text-white hover:bg-red-700">
-              <Link href="tel:+919915478886" className="gap-2">
-                <Phone className="w-4 h-4" />
-                Emergency Repair
-              </Link>
-            </Button>
-
-            {/* Mobile Menu Toggle */}
-            <button className="md:hidden p-2" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+    <div className={cn("fixed top-2 inset-x-0 max-w-7xl mx-auto z-50 px-2 sm:px-4")}>
+      <div className="flex items-center justify-between bg-white dark:bg-black rounded-full border border-gray-200 dark:border-white/20 shadow-lg px-3 sm:px-6 py-2">
+        {/* Logo */}
+        <Link href="/" className="flex items-center space-x-2 shrink-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 bg-linear-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center">
+            <Wrench className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
           </div>
+          <span className="font-bold text-sm sm:text-lg text-black dark:text-white hidden sm:block">
+            Sunny&apos;s Tech
+          </span>
+        </Link>
+
+        {/* Desktop Navigation Menu */}
+        <div className="hidden lg:block">
+          <Menu setActive={setActive}>
+            <Link href="/products">
+              <MenuItem setActive={setActive} active={active} item="Products" />
+            </Link>
+            
+            <MenuItem setActive={setActive} active={active} item="Services">
+              <div className="flex flex-col space-y-4 text-sm">
+                <HoveredLink href="/services/cctv">CCTV Camera Setup</HoveredLink>
+                <HoveredLink href="/services/csc">CSC Services</HoveredLink>
+                <HoveredLink href="/services/money-transfer">Western Union - MoneyGram</HoveredLink>
+                <HoveredLink href="/services/vehicle-insurance">Vehicle Insurance</HoveredLink>
+              </div>
+            </MenuItem>
+            
+            <Link href="/repair">
+              <MenuItem setActive={setActive} active={active} item="Repairs" />
+            </Link>
+            
+            <Link href="/about">
+              <MenuItem setActive={setActive} active={active} item="About" />
+            </Link>
+            
+            <Link href="/contact">
+              <MenuItem setActive={setActive} active={active} item="Contact" />
+            </Link>
+          </Menu>
         </div>
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <nav className="md:hidden pb-4 space-y-2">
-            <Link href="/products" className="block px-4 py-2 hover:bg-muted rounded-lg">
-              Products
-            </Link>
-            <Link href="/services" className="block px-4 py-2 hover:bg-muted rounded-lg">
-              Services
-            </Link>
-            <Link href="/repair" className="block px-4 py-2 hover:bg-muted rounded-lg">
-              Repair Request
-            </Link>
-            <Link href="/about" className="block px-4 py-2 hover:bg-muted rounded-lg">
-              About
-            </Link>
-            <Link href="/contact" className="block px-4 py-2 hover:bg-muted rounded-lg">
-              Contact
-            </Link>
-            {!session?.user && (
-              <Button className="w-full">
-                <Link href="/sign-in" className="gap-2">
-                  <LogIn className="w-4 h-4" />
-                  Sign In
-                </Link>
-              </Button>
+        {/* Right Side Actions */}
+        <div className="flex items-center space-x-1.5 sm:space-x-3">
+          {/* Cart */}
+          <Link href="/cart" className="relative p-1.5 sm:p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
+            <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 dark:text-gray-300" />
+            {itemCount > 0 && (
+              <Badge className="absolute -top-1 -right-1 h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center p-0 text-[9px] sm:text-[10px] bg-blue-600">
+                {itemCount}
+              </Badge>
             )}
-            <Button className="w-1/2 p-6 rounded-4xl bg-red-600 hover:bg-red-700">
-              <Link href="tel:+919915478886" className="gap-2">
-                <Phone className="w-4 h-4" />
-                Emergency Repair
-              </Link>
+          </Link>
+
+          {/* User Menu */}
+          {session?.user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="sm" className="flex items-center space-x-2 h-8 w-8 sm:h-9 sm:w-9 p-0">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                    <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+                  </div>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium">{session.user.name}</p>
+                    <p className="text-xs text-gray-500">{session.user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard">Dashboard</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/orders">Orders</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/repairs">Repairs</Link>
+                </DropdownMenuItem>
+                {isAdmin && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">Admin Panel</Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => signOut()} className="text-red-600">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sign Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild size="sm" className="h-8 text-xs px-3 sm:h-9 sm:text-sm sm:px-4">
+              <Link href="/sign-in">Sign In</Link>
             </Button>
-          </nav>
-        )}
+          )}
+
+          {/* Emergency CTA */}
+          <Button asChild size="sm" className="hidden sm:flex h-9 bg-red-600 hover:bg-red-700 text-xs sm:text-sm px-3 sm:px-4">
+            <Link href="tel:+919915478886">
+              <Phone className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
+              <span className="hidden md:inline">Emergency</span>
+              <span className="md:hidden">Call</span>
+            </Link>
+          </Button>
+
+          {/* Mobile Menu Toggle */}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="lg:hidden h-8 w-8 p-0">
+                <MenuIcon className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetHeader>
+                <SheetTitle>Menu</SheetTitle>
+              </SheetHeader>
+              <nav className="flex flex-col space-y-4 mt-8">
+                <Link 
+                  href="/products" 
+                  className="text-lg font-medium hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Products
+                </Link>
+                <div className="space-y-2">
+                  <p className="text-lg font-medium">Services</p>
+                  <div className="flex flex-col space-y-2 pl-4">
+                    <Link 
+                      href="/services/cctv" 
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 transition-colors"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      CCTV Camera Setup
+                    </Link>
+                    <Link 
+                      href="/services/csc" 
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 transition-colors"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      CSC Services
+                    </Link>
+                    <Link 
+                      href="/services/money-transfer" 
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 transition-colors"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Western Union - MoneyGram
+                    </Link>
+                    <Link 
+                      href="/services/vehicle-insurance" 
+                      className="text-sm text-gray-600 dark:text-gray-400 hover:text-blue-600 transition-colors"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Vehicle Insurance
+                    </Link>
+                  </div>
+                </div>
+                <Link 
+                  href="/repair" 
+                  className="text-lg font-medium hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Repairs
+                </Link>
+                <Link 
+                  href="/about" 
+                  className="text-lg font-medium hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  About
+                </Link>
+                <Link 
+                  href="/contact" 
+                  className="text-lg font-medium hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  Contact
+                </Link>
+                <Button asChild className="mt-4 bg-red-600 hover:bg-red-700">
+                  <Link href="tel:+919915478886">
+                    <Phone className="w-4 h-4 mr-2" />
+                    Emergency Call
+                  </Link>
+                </Button>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
-    </header>
+    </div>
   )
 }
