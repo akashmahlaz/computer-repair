@@ -1,105 +1,127 @@
 import { Facebook, Twitter, Instagram, Linkedin } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
 
 export function Footer() {
   return (
-    <footer className="bg-foreground text-background py-16">
+    <footer className="bg-gray-900 dark:bg-black text-white py-12 sm:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-8 sm:mb-12">
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-background rounded-lg flex items-center justify-center">
-                <span className="text-foreground font-bold">⚙</span>
-              </div>
-              <span className="font-bold text-lg">Sunny Computers</span>
+              <Image 
+                src="/logo.png" 
+                alt="Sunny's Tech Logo" 
+                width={32} 
+                height={32} 
+                className="w-8 h-8 object-contain"
+              />
+              <span className="font-bold text-base sm:text-lg">Sunny&apos;s Tech</span>
             </div>
-            <p className="text-sm opacity-75">Professional computer repair and custom PC building services.</p>
+            <p className="text-sm text-gray-400">Professional computer repair and custom PC building services.</p>
           </div>
 
           {/* Services */}
           <div className="space-y-4">
-            <h4 className="font-bold">Services</h4>
-            <ul className="space-y-2 text-sm opacity-75">
+            <h4 className="font-bold text-sm sm:text-base">Services</h4>
+            <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Computer Repair
-                </a>
+                <Link href="/services/cctv" className="hover:text-white transition-colors">
+                  CCTV Camera Setup
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Custom PC Building
-                </a>
+                <Link href="/services/csc" className="hover:text-white transition-colors">
+                  CSC Services
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Data Recovery
-                </a>
+                <Link href="/services/money-transfer" className="hover:text-white transition-colors">
+                  Money Transfer
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Components Shop
-                </a>
+                <Link href="/services/vehicle-insurance" className="hover:text-white transition-colors">
+                  Vehicle Insurance
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Company */}
           <div className="space-y-4">
-            <h4 className="font-bold">Company</h4>
-            <ul className="space-y-2 text-sm opacity-75">
+            <h4 className="font-bold text-sm sm:text-base">Company</h4>
+            <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
+                <Link href="/about" className="hover:text-white transition-colors">
                   About Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Blog
-                </a>
+                <Link href="/products" className="hover:text-white transition-colors">
+                  Products
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
-                  Careers
-                </a>
+                <Link href="/repair" className="hover:text-white transition-colors">
+                  Repairs
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:opacity-100 transition-opacity">
+                <Link href="/contact" className="hover:text-white transition-colors">
                   Contact
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Social */}
           <div className="space-y-4">
-            <h4 className="font-bold">Follow Us</h4>
-            <div className="flex gap-4">
-              <a href="#" className="opacity-75 hover:opacity-100 transition-opacity">
-                <Facebook className="w-5 h-5" />
+            <h4 className="font-bold text-sm sm:text-base">Follow Us</h4>
+            <div className="flex gap-3 sm:gap-4">
+              <a 
+                href="#" 
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-blue-600 text-gray-400 hover:text-white transition-colors"
+                aria-label="Facebook"
+              >
+                <Facebook className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
-              <a href="#" className="opacity-75 hover:opacity-100 transition-opacity">
-                <Twitter className="w-5 h-5" />
+              <a 
+                href="#" 
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-blue-400 text-gray-400 hover:text-white transition-colors"
+                aria-label="Twitter"
+              >
+                <Twitter className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
-              <a href="#" className="opacity-75 hover:opacity-100 transition-opacity">
-                <Instagram className="w-5 h-5" />
+              <a 
+                href="#" 
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-pink-600 text-gray-400 hover:text-white transition-colors"
+                aria-label="Instagram"
+              >
+                <Instagram className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
-              <a href="#" className="opacity-75 hover:opacity-100 transition-opacity">
-                <Linkedin className="w-5 h-5" />
+              <a 
+                href="#" 
+                className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-gray-800 hover:bg-blue-700 text-gray-400 hover:text-white transition-colors"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
             </div>
           </div>
         </div>
 
         {/* Bottom */}
-        <div className="border-t border-background/20 pt-8 flex flex-col md:flex-row justify-between items-center text-sm opacity-75">
-          <p>&copy; 2025 Sunny Computers. All rights reserved.</p>
-          <div className="flex gap-6 mt-4 md:mt-0">
-            <a href="#" className="hover:opacity-100 transition-opacity">
+        <div className="border-t border-gray-800 pt-6 sm:pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-400">
+          <p className="text-center sm:text-left">&copy; 2025 Sunny&apos;s Tech. All rights reserved.</p>
+          <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
-            </a>
-            <a href="#" className="hover:opacity-100 transition-opacity">
+            </Link>
+            <Link href="/terms" className="hover:text-white transition-colors">
               Terms of Service
-            </a>
+            </Link>
           </div>
         </div>
       </div>

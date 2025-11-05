@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth.config'
-import connectDB from '@/lib/mongodb'
-import { User } from '@/lib/models'
+import { betterAuthUserService } from '@/lib/better-auth-user'
 
-// POST /api/admin/users/[id]/promote - Promote user to admin
+// POST /api/admin/users/[id]/promote - Update user role
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -15,8 +14,6 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    await connectDB()
-    
     const { id } = await params
     const { role } = await request.json()
     
@@ -24,24 +21,31 @@ export async function POST(
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
     }
     
-    const user = await User.findByIdAndUpdate(
+    const result = await betterAuthUserService.updateUserRole(
       id,
-      { role },
-      { new: true }
-    ).select('phone profile role')
+      role as 'customer' | 'admin' | 'technician'
+    )
     
-    if (!user) {
+    await betterAuthUserService.disconnect()
+    
+    if (!result) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
     
     return NextResponse.json({
       success: true,
-      user,
+      user: {
+        _id: result._id.toString(),
+        phone: result.phone,
+        name: result.name,
+        role: result.role
+      },
       message: `User role updated to ${role}`
     })
 
   } catch (error) {
     console.error('Promote user error:', error)
+    await betterAuthUserService.disconnect()
     return NextResponse.json(
       { error: 'Failed to update user role' },
       { status: 500 }

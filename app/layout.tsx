@@ -1,9 +1,12 @@
+"use client"
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { SettingsProvider } from "@/lib/settings-context";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/footer";
+import { usePathname } from "next/navigation";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -16,10 +19,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Sunny's Computer Repair Shop",
-  description: "Professional computer repair services, custom PC assembly, and tech solutions",
-};
+function LayoutContent({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const isAdminRoute = pathname?.startsWith('/admin')
+  const isAuthRoute = pathname?.startsWith('/sign-in') || pathname?.startsWith('/sign-up') || pathname?.startsWith('/otp')
+
+  return (
+    <>
+      {!isAdminRoute && !isAuthRoute && <Navbar />}
+      <div className={!isAdminRoute && !isAuthRoute ? "pt-20" : ""}>
+        {children}
+      </div>
+      {!isAdminRoute && !isAuthRoute && <Footer />}
+      <Toaster position="top-right" />
+    </>
+  )
+}
 
 export default function RootLayout({
   children,
@@ -32,12 +47,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <SettingsProvider>
-          <Navbar />
-          <div className="pt-20">
-            {children}
-          </div>
-          <Footer />
-          <Toaster position="top-right" />
+          <LayoutContent>{children}</LayoutContent>
         </SettingsProvider>
       </body>
     </html>

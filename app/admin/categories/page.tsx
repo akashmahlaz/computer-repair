@@ -111,7 +111,7 @@ export default function AdminCategoriesPage() {
       const body = {
         ...formData,
         slug,
-        parent: formData.parent || undefined
+        parent: formData.parent && formData.parent !== 'none' ? formData.parent : undefined
       }
 
       const url = editingCategory ? `/api/categories/${editingCategory._id}` : '/api/categories'
@@ -323,8 +323,8 @@ export default function AdminCategoriesPage() {
                   <SelectValue placeholder="None (Root category)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">None (Root category)</SelectItem>
-                  {parentCategories.map((cat) => (
+                  <SelectItem value="none">None (Root category)</SelectItem>
+                  {categories.map((cat) => (
                     <SelectItem key={cat._id} value={cat._id}>
                       {cat.name}
                     </SelectItem>

@@ -42,7 +42,10 @@ const userSchema = new Schema<IUser>({
     zipCode: { type: String, required: true },
     isDefault: { type: Boolean, default: false }
   }]
-}, { timestamps: true })
+}, { 
+  timestamps: true,
+  collection: 'user' // Force singular collection name to match Better Auth
+})
 
 // Product Model
 export interface IProductVariant {
