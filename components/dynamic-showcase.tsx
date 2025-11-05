@@ -18,6 +18,7 @@ import {
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
 import { toast } from "sonner"
+import { formatPrice } from "@/lib/currency"
 
 interface Product {
   _id: string
@@ -221,7 +222,7 @@ export function DynamicShowcase() {
                       </Badge>
                       
                       <div className="text-2xl font-bold text-primary">
-                        ${item.price.toFixed(2)}
+                        {formatPrice(item.price)}
                       </div>
                       
                       <div className="grid grid-cols-2 gap-2">

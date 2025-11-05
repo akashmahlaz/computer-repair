@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
+import { CloudinaryUploader } from "@/components/CloudinaryUploader";
 
 interface Brand {
   _id: string;
@@ -73,6 +74,8 @@ export default function NewProductPage() {
     status: "active" as "active" | "inactive" | "discontinued",
     featured: false,
     trending: false,
+    freeShipping: false,
+    shippingCost: "50",
     seoTitle: "",
     seoDescription: "",
     seoKeywords: "",
@@ -750,7 +753,7 @@ export default function NewProductPage() {
                 <div className="grid grid-cols-3 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="price">
-                      Price ($) <span className="text-destructive">*</span>
+                      Price (₹) <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="price"
@@ -764,7 +767,7 @@ export default function NewProductPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="comparePrice">Compare Price ($)</Label>
+                    <Label htmlFor="comparePrice">Compare Price (₹)</Label>
                     <Input
                       id="comparePrice"
                       type="number"
@@ -875,57 +878,37 @@ export default function NewProductPage() {
               <CardHeader>
                 <CardTitle>Product Images</CardTitle>
                 <CardDescription>
-                  Add high-quality images of your product (recommended: 1000x1000px)
+                  Upload high-quality images of your product (recommended: 1000x1000px)
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Enter image URL or upload via Cloudinary"
-                    value={tempInputs.image}
-                    onChange={(e) =>
-                      setTempInputs({ ...tempInputs, image: e.target.value })
-                    }
-                    onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
-                  />
-                  <Button type="button" onClick={addImage}>
-                    <Upload className="mr-2 h-4 w-4" />
-                    Add
-                  </Button>
-                </div>
-
-                {formData.images.length > 0 && (
-                  <div className="grid grid-cols-4 gap-4">
-                    {formData.images.map((image, index) => (
-                      <div
-                        key={index}
-                        className="group relative h-40 overflow-hidden rounded border"
-                      >
-                        <Image
-                          src={image}
-                          alt={`Product ${index + 1}`}
-                          fill
-                          className="object-cover"
-                          sizes="(min-width: 1024px) 12rem, (min-width: 768px) 25vw, 50vw"
-                        />
-                        <div className="absolute top-2 left-2">
-                          {index === 0 && (
-                            <Badge className="bg-primary">Primary</Badge>
-                          )}
-                        </div>
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100"
-                          onClick={() => removeImage(index)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    ))}
+                <CloudinaryUploader
+                  images={formData.images}
+                  onImagesChange={(newImages) => setFormData({ ...formData, images: newImages })}
+                  maxImages={10}
+                  multiple={true}
+                />
+                
+                <Separator className="my-6" />
+                
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">
+                    Alternative: Add Image URL Manually
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Or paste image URL here"
+                      value={tempInputs.image}
+                      onChange={(e) =>
+                        setTempInputs({ ...tempInputs, image: e.target.value })
+                      }
+                      onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
+                    />
+                    <Button type="button" onClick={addImage} variant="outline">
+                      Add URL
+                    </Button>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
 
@@ -1099,7 +1082,7 @@ export default function NewProductPage() {
                                   </div>
 
                                   <div className="space-y-2">
-                                    <Label htmlFor={`variant-price-${variant.id}`}>Price ($)</Label>
+                                    <Label htmlFor={`variant-price-${variant.id}`}>Price (₹)</Label>
                                     <Input
                                       id={`variant-price-${variant.id}`}
                                       type="number"
@@ -1113,7 +1096,7 @@ export default function NewProductPage() {
 
                                   <div className="space-y-2">
                                     <Label htmlFor={`variant-compare-${variant.id}`}>
-                                      Compare Price ($)
+                                      Compare Price (₹)
                                     </Label>
                                     <Input
                                       id={`variant-compare-${variant.id}`}
@@ -1540,11 +1523,11 @@ export default function NewProductPage() {
                       </div>
                       <div className="mt-2">
                         <span className="text-2xl font-bold">
-                          ${formData.price || "0.00"}
+                          ₹{formData.price || "0.00"}
                         </span>
                         {formData.comparePrice && (
                           <span className="ml-2 text-sm line-through text-muted-foreground">
-                            ${formData.comparePrice}
+                            ₹{formData.comparePrice}
                           </span>
                         )}
                       </div>

@@ -11,6 +11,8 @@ export interface CartItem {
   category: string
   variantSku?: string
   variantName?: string
+  freeShipping?: boolean
+  shippingCost?: number
 }
 
 interface CartState {

@@ -8,6 +8,7 @@ import { Star, ShoppingCart, Heart, Eye, ArrowRight, Sparkles } from "lucide-rea
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
 import { toast } from "sonner"
+import { formatPrice } from "@/lib/currency"
 
 interface Product {
   _id: string
@@ -147,7 +148,7 @@ export function ProductShowcase() {
                 {/* Discount Badge */}
                 {product.comparePrice && product.comparePrice > product.price && (
                   <Badge className="absolute top-3 left-3 bg-linear-to-r from-red-500 to-red-600 shadow-lg px-3 py-1">
-                    Save ${(product.comparePrice - product.price).toFixed(0)}
+                    Save ₹{(product.comparePrice - product.price).toFixed(0)}
                   </Badge>
                 )}
                 
@@ -233,11 +234,11 @@ export function ProductShowcase() {
                   {/* Price */}
                   <div className="flex items-center gap-2 pt-1">
                     <span className="text-2xl font-bold text-primary">
-                      ${product.price.toFixed(2)}
+                      {formatPrice(product.price)}
                     </span>
                     {product.comparePrice && product.comparePrice > product.price && (
                       <span className="text-sm line-through text-muted-foreground">
-                        ${product.comparePrice.toFixed(2)}
+                        {formatPrice(product.comparePrice)}
                       </span>
                     )}
                   </div>

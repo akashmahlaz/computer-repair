@@ -59,9 +59,9 @@ export default function AdminLayout({
       url: "/admin/repairs",
     },
     {
-      title: "Customers",
+      title: "Users",
       icon: Users,
-      url: "/admin/customers",
+      url: "/admin/users",
     },
     {
       title: "Analytics",

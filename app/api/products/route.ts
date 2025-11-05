@@ -115,6 +115,19 @@ export async function POST(request: Request) {
         .replace(/(^-|-$)/g, "");
     }
 
+    // Check if slug already exists and make it unique
+    let finalSlug = body.slug;
+    let slugCounter = 1;
+    let slugExists = await Product.findOne({ slug: finalSlug });
+
+    while (slugExists) {
+      slugCounter++;
+      finalSlug = `${body.slug}-${slugCounter}`;
+      slugExists = await Product.findOne({ slug: finalSlug });
+    }
+
+    body.slug = finalSlug;
+
     // Set SEO slug
     if (!body.seo) {
       body.seo = {};

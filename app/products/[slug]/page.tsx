@@ -4,11 +4,18 @@ import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Navbar } from "@/components/Navbar"
 import { Footer } from "@/components/footer"
-import { Button } from "@/components/mobile"
-import { Badge } from "@/components/mobile"
-import { Card, CardContent } from "@/components/mobile"
-import { Tabs } from "@/components/mobile"
-import { Separator } from "@/components/mobile"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Separator } from "@/components/ui/separator"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 import {
   ShoppingCart,
   Heart,
@@ -27,9 +34,11 @@ import {
   TrendingUp
 } from "lucide-react"
 import { useCartStore } from "@/store/cart"
+import { useSettings } from "@/lib/settings-context"
 import { toast } from "sonner"
 import Link from "next/link"
 import Image from "next/image"
+import { formatPrice } from "@/lib/currency"
 
 interface Product {
   _id: string
@@ -52,6 +61,8 @@ interface Product {
   status: string
   featured: boolean
   trending: boolean
+  freeShipping?: boolean
+  shippingCost?: number
   seoTitle?: string
   seoDescription?: string
   hasVariants: boolean
@@ -73,13 +84,13 @@ export default function ProductDetailPage() {
   const params = useParams()
   const router = useRouter()
   const { addItem } = useCartStore()
+  const { settings } = useSettings()
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [wishlist, setWishlist] = useState(false)
   const [selectedVariant, setSelectedVariant] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState("description")
 
   const fetchProduct = useCallback(async (slug: string) => {
     try {
@@ -158,6 +169,8 @@ export default function ProductDetailPage() {
         image: currentImage,
         brand: product.brand,
         category: product.category,
+        freeShipping: product.freeShipping,
+        shippingCost: product.shippingCost || 50,
         ...variantInfo,
       }, quantity)
     }
@@ -279,59 +292,104 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Main Image Carousel */}
-            <div className="relative aspect-square rounded-2xl border-2 border-border overflow-hidden bg-gradient-to-br from-secondary/20 to-secondary/5 shadow-2xl">
-              {product.images.length > 0 ? (
-                <>
-                  <Image
-                    src={product.images[selectedImage]}
-                    alt={product.name}
-                    fill
-                    className="object-cover"
-                    priority
-                  />
-                  {product.stock <= 5 && product.stock > 0 && (
-                    <Badge variant="danger" className="absolute top-4 right-4 shadow-lg animate-pulse">
-                      Only {product.stock} left!
-                    </Badge>
+            <div className="relative">
+              <Carousel 
+                className="w-full"
+                opts={{
+                  align: "start",
+                  loop: true,
+                }}
+                setApi={(api) => {
+                  if (!api) return
+                  api.on("select", () => {
+                    setSelectedImage(api.selectedScrollSnap())
+                  })
+                }}
+              >
+                <CarouselContent>
+                  {product.images.length > 0 ? (
+                    product.images.map((image, index) => (
+                      <CarouselItem key={index}>
+                        <div className="relative aspect-square rounded-2xl border-2 border-border overflow-hidden bg-linear-to-br from-gray-100 to-gray-50 dark:from-gray-900 dark:to-gray-800 shadow-2xl">
+                          <Image
+                            src={image}
+                            alt={`${product.name} - View ${index + 1}`}
+                            fill
+                            className="object-cover"
+                            priority={index === 0}
+                            sizes="(min-width: 1024px) 50vw, 100vw"
+                          />
+                          {product.stock <= 5 && product.stock > 0 && index === 0 && (
+                            <Badge variant="destructive" className="absolute top-4 right-4 shadow-lg animate-pulse">
+                              Only {product.stock} left!
+                            </Badge>
+                          )}
+                          {product.stock === 0 && index === 0 && (
+                            <Badge variant="destructive" className="absolute top-4 right-4 shadow-lg">
+                              Out of Stock
+                            </Badge>
+                          )}
+                          
+                          {/* Image counter */}
+                          <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white text-sm px-3 py-1.5 rounded-full">
+                            {index + 1} / {product.images.length}
+                          </div>
+                        </div>
+                      </CarouselItem>
+                    ))
+                  ) : (
+                    <CarouselItem>
+                      <div className="relative aspect-square rounded-2xl border-2 border-border overflow-hidden bg-linear-to-br from-gray-100 to-gray-50 dark:from-gray-900 dark:to-gray-800 shadow-2xl">
+                        <div className="flex items-center justify-center h-full text-muted-foreground">
+                          <Package className="w-24 h-24" />
+                        </div>
+                      </div>
+                    </CarouselItem>
                   )}
-                  {product.stock === 0 && (
-                    <Badge variant="danger" className="absolute top-4 right-4 shadow-lg">
-                      Out of Stock
-                    </Badge>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center justify-center h-full text-muted-foreground">
-                  <Package className="w-24 h-24" />
-                </div>
-              )}
-            </div>
+                </CarouselContent>
+                {product.images.length > 1 && (
+                  <>
+                    <CarouselPrevious className="left-4 bg-white/90 dark:bg-black/90 hover:bg-white dark:hover:bg-black" />
+                    <CarouselNext className="right-4 bg-white/90 dark:bg-black/90 hover:bg-white dark:hover:bg-black" />
+                  </>
+                )}
+              </Carousel>
 
-            {/* Thumbnail Gallery */}
-            {product.images.length > 1 && (
-              <div className="overflow-x-auto">
-                <div className="flex gap-2 pb-2">
-                  {product.images.map((image, index) => (
+              {/* Thumbnail Gallery */}
+              {product.images.length > 1 && (
+                <div className="grid grid-cols-5 gap-2 mt-4">
+                  {product.images.slice(0, 5).map((image, index) => (
                     <button
                       key={index}
-                      onClick={() => setSelectedImage(index)}
-                      className={`relative aspect-square w-20 h-20 flex-shrink-0 rounded-lg border-2 overflow-hidden transition-all ${
+                      onClick={() => {
+                        setSelectedImage(index)
+                        // Note: You would need to implement carousel navigation to specific slide here
+                      }}
+                      className={`relative aspect-square rounded-lg overflow-hidden border-2 transition-all ${
                         selectedImage === index
-                          ? "border-primary shadow-lg ring-2 ring-primary/20"
-                          : "border-border hover:border-primary/50"
+                          ? "border-blue-600 ring-2 ring-blue-200 dark:ring-blue-800"
+                          : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500"
                       }`}
                     >
                       <Image
                         src={image}
-                        alt={`${product.name} - View ${index + 1}`}
+                        alt={`Thumbnail ${index + 1}`}
                         fill
                         className="object-cover"
+                        sizes="20vw"
                       />
                     </button>
                   ))}
+                  {product.images.length > 5 && (
+                    <div className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                      <span className="text-sm font-semibold text-muted-foreground">
+                        +{product.images.length - 5}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Video Section */}
             {product.videos && product.videos.length > 0 && (
@@ -434,11 +492,11 @@ export default function ProductDetailPage() {
                                 <div className="font-semibold text-lg mb-1">{variant.name}</div>
                                 <div className="flex items-center gap-3 mb-2">
                                   <span className="text-2xl font-bold text-primary">
-                                    ${variant.price.toFixed(2)}
+                                    {formatPrice(variant.price, settings.currencySymbol)}
                                   </span>
                                   {variant.comparePrice && variant.comparePrice > variant.price && (
                                     <span className="text-sm line-through text-muted-foreground">
-                                      ${variant.comparePrice.toFixed(2)}
+                                      {formatPrice(variant.comparePrice, settings.currencySymbol)}
                                     </span>
                                   )}
                                 </div>
@@ -485,13 +543,13 @@ export default function ProductDetailPage() {
             <div className="space-y-2">
               <div className="flex items-baseline gap-4">
                 <span className="text-5xl font-bold text-primary">
-                  ${(() => {
+                  {formatPrice((() => {
                     if (product.hasVariants && selectedVariant && product.variants) {
                       const variant = product.variants.find((v) => v.sku === selectedVariant)
-                      return variant ? variant.price.toFixed(2) : product.price.toFixed(2)
+                      return variant ? variant.price : product.price
                     }
-                    return product.price.toFixed(2)
-                  })()}
+                    return product.price
+                  })(), settings.currencySymbol)}
                 </span>
                 {(() => {
                   let currentPrice = product.price
@@ -508,10 +566,10 @@ export default function ProductDetailPage() {
                   return currentComparePrice && currentComparePrice > currentPrice ? (
                     <>
                       <span className="text-2xl line-through text-muted-foreground">
-                        ${currentComparePrice.toFixed(2)}
+                        {formatPrice(currentComparePrice, settings.currencySymbol)}
                       </span>
                       <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-base px-3 py-1">
-                        Save ${(currentComparePrice - currentPrice).toFixed(2)}
+                        Save {formatPrice(currentComparePrice - currentPrice, settings.currencySymbol)}
                       </Badge>
                     </>
                   ) : null
@@ -694,81 +752,80 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Detailed Information Tabs */}
-        <Tabs 
-          tabs={[
-            {
-              id: "description",
-              label: "Description",
-              content: (
-                <Card>
-                  <CardContent className="p-8">
-                    <h3 className="text-2xl font-bold mb-4">Product Description</h3>
-                    <div className="prose max-w-none">
-                      <p className="text-lg leading-relaxed whitespace-pre-line">{product.description}</p>
-                    </div>
+        <div className="mb-16">
+          <Tabs defaultValue="description" className="w-full">
+            <TabsList className="w-full justify-start border-b rounded-none h-auto p-0 bg-transparent">
+              <TabsTrigger value="description" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+                Description
+              </TabsTrigger>
+              <TabsTrigger value="specifications" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+                Specifications
+              </TabsTrigger>
+              <TabsTrigger value="reviews" className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary">
+                Reviews
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="description" className="mt-6">
+              <Card>
+                <CardContent className="p-8">
+                  <h3 className="text-2xl font-bold mb-4">Product Description</h3>
+                  <div className="prose max-w-none">
+                    <p className="text-lg leading-relaxed whitespace-pre-line">{product.description}</p>
+                  </div>
 
-                    {product.tags && product.tags.length > 0 && (
-                      <div className="mt-8">
-                        <h4 className="font-semibold mb-3">Tags</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {product.tags.map((tag, index) => (
-                            <Badge key={index} variant="secondary" className="px-3 py-1">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )
-            },
-            {
-              id: "specifications",
-              label: "Specifications",
-              content: (
-                <Card>
-                  <CardContent className="p-8">
-                    <h3 className="text-2xl font-bold mb-6">Technical Specifications</h3>
-                    {product.specifications && Object.keys(product.specifications).length > 0 ? (
-                      <div className="grid gap-4">
-                        {Object.entries(product.specifications).map(([key, value]) => (
-                          <div key={key} className="grid grid-cols-2 gap-4 py-3 border-b">
-                            <span className="font-semibold">{key}</span>
-                            <span className="text-muted-foreground">{value}</span>
-                          </div>
+                  {product.tags && product.tags.length > 0 && (
+                    <div className="mt-8">
+                      <h4 className="font-semibold mb-3">Tags</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {product.tags.map((tag, index) => (
+                          <Badge key={index} variant="secondary" className="px-3 py-1">
+                            {tag}
+                          </Badge>
                         ))}
                       </div>
-                    ) : (
-                      <p className="text-muted-foreground">No specifications available.</p>
-                    )}
-                  </CardContent>
-                </Card>
-              )
-            },
-            {
-              id: "reviews",
-              label: "Reviews",
-              content: (
-                <Card>
-                  <CardContent className="p-8">
-                    <h3 className="text-2xl font-bold mb-6">Customer Reviews</h3>
-                    <div className="text-center py-12">
-                      <MessageCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                      <p className="text-lg text-muted-foreground mb-4">
-                        No reviews yet. Be the first to review this product!
-                      </p>
-                      <Button size="lg">Write a Review</Button>
                     </div>
-                  </CardContent>
-                </Card>
-              )
-            }
-          ]}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          className="mb-16"
-        />
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="specifications" className="mt-6">
+              <Card>
+                <CardContent className="p-8">
+                  <h3 className="text-2xl font-bold mb-6">Technical Specifications</h3>
+                  {product.specifications && Object.keys(product.specifications).length > 0 ? (
+                    <div className="grid gap-4">
+                      {Object.entries(product.specifications).map(([key, value]) => (
+                        <div key={key} className="grid grid-cols-2 gap-4 py-3 border-b">
+                          <span className="font-semibold">{key}</span>
+                          <span className="text-muted-foreground">{value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">No specifications available.</p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="reviews" className="mt-6">
+              <Card>
+                <CardContent className="p-8">
+                  <h3 className="text-2xl font-bold mb-6">Customer Reviews</h3>
+                  <div className="text-center py-12">
+                    <MessageCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                    <p className="text-lg text-muted-foreground mb-4">
+                      No reviews yet. Be the first to review this product!
+                    </p>
+                    <Button size="lg">Write a Review</Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
 
         {/* Back Button */}
         <div className="text-center">

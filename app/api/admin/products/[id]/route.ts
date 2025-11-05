@@ -31,6 +31,27 @@ export async function PUT(
         .replace(/(^-|-$)/g, "");
     }
 
+    // Check if slug already exists (excluding current product)
+    if (body.slug) {
+      let finalSlug = body.slug;
+      let slugCounter = 1;
+      let slugExists = await Product.findOne({ 
+        slug: finalSlug,
+        _id: { $ne: id } // Exclude current product from check
+      });
+
+      while (slugExists) {
+        slugCounter++;
+        finalSlug = `${body.slug}-${slugCounter}`;
+        slugExists = await Product.findOne({ 
+          slug: finalSlug,
+          _id: { $ne: id }
+        });
+      }
+
+      body.slug = finalSlug;
+    }
+
     // Update SEO slug
     if (body.slug) {
       if (!body.seo) {

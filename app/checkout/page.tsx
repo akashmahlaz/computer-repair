@@ -1,23 +1,28 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth.client"
 import { useCartStore } from "@/store/cart"
+import { useSettings } from "@/lib/settings-context"
 import { Button } from "@/components/mobile"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
 import { Input, Textarea } from "@/components/mobile"
-import { Label, RadioGroup, RadioGroupItem, Checkbox } from "@/components/mobile"
+import { Label, RadioGroup, RadioGroupItem } from "@/components/mobile"
 import { Select, SelectOption } from "@/components/mobile"
 import { toast } from "sonner"
 import { CreditCard, Truck, MapPin, Loader2 } from "lucide-react"
 import Image from "next/image"
+import { formatPrice } from "@/lib/currency"
 
 export default function CheckoutPage() {
   const { data: session } = useSession()
   const router = useRouter()
   const { items, total, clearCart } = useCartStore()
+  const { settings } = useSettings()
   const [loading, setLoading] = useState(false)
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([])
+  const [selectedAddress, setSelectedAddress] = useState("")
 
   const [shippingInfo, setShippingInfo] = useState({
     firstName: "",
@@ -28,25 +33,134 @@ export default function CheckoutPage() {
     city: "",
     state: "",
     zipCode: "",
-    country: "US"
+    country: "India"
   })
 
-  const [paymentMethod, setPaymentMethod] = useState("card")
+  const [paymentMethod, setPaymentMethod] = useState("")
+
+  // Set default payment method from enabled gateways
+  useEffect(() => {
+    if (settings.paymentGateways && settings.paymentGateways.length > 0) {
+      const enabledGateway = settings.paymentGateways.find(g => g.status === 'enabled')
+      if (enabledGateway) {
+        setPaymentMethod(enabledGateway.provider.toLowerCase())
+      }
+    }
+  }, [settings])
   const [deliveryMethod, setDeliveryMethod] = useState("standard")
   const [specialInstructions, setSpecialInstructions] = useState("")
-  const [agreeToTerms, setAgreeToTerms] = useState(false)
+  const [saveAddress, setSaveAddress] = useState(true)
+
+  // Load saved addresses when user logs in
+  useEffect(() => {
+    if (session?.user) {
+      fetchSavedAddresses()
+      // Pre-fill user info
+      if (session.user.name || session.user.email) {
+        setShippingInfo(prev => ({
+          ...prev,
+          firstName: session.user.name?.split(' ')[0] || "",
+          lastName: session.user.name?.split(' ').slice(1).join(' ') || "",
+          email: session.user.email || "",
+          phone: ""
+        }))
+      }
+    }
+  }, [session])
+
+  const fetchSavedAddresses = async () => {
+    try {
+      const response = await fetch('/api/users/addresses')
+      if (response.ok) {
+        const data = await response.json()
+        setSavedAddresses(data.addresses || [])
+        
+        // Auto-select default address
+        const defaultAddr = data.addresses?.find((addr: any) => addr.isDefault)
+        if (defaultAddr) {
+          handleAddressSelect(defaultAddr._id)
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch addresses:', error)
+    }
+  }
+
+  const handleAddressSelect = (addressId: string) => {
+    setSelectedAddress(addressId)
+    const address = savedAddresses.find(addr => addr._id === addressId)
+    if (address) {
+      setShippingInfo({
+        firstName: shippingInfo.firstName,
+        lastName: shippingInfo.lastName,
+        email: shippingInfo.email,
+        phone: shippingInfo.phone,
+        address: address.street,
+        city: address.city,
+        state: address.state,
+        zipCode: address.zipCode,
+        country: "India"
+      })
+    }
+  }
 
   const stateOptions: SelectOption[] = [
-    { value: "CA", label: "California" },
-    { value: "NY", label: "New York" },
-    { value: "TX", label: "Texas" },
-    { value: "FL", label: "Florida" },
-    { value: "IL", label: "Illinois" },
-    { value: "PA", label: "Pennsylvania" },
+    { value: "AN", label: "Andaman and Nicobar Islands" },
+    { value: "AP", label: "Andhra Pradesh" },
+    { value: "AR", label: "Arunachal Pradesh" },
+    { value: "AS", label: "Assam" },
+    { value: "BR", label: "Bihar" },
+    { value: "CH", label: "Chandigarh" },
+    { value: "CT", label: "Chhattisgarh" },
+    { value: "DN", label: "Dadra and Nagar Haveli" },
+    { value: "DD", label: "Daman and Diu" },
+    { value: "DL", label: "Delhi" },
+    { value: "GA", label: "Goa" },
+    { value: "GJ", label: "Gujarat" },
+    { value: "HR", label: "Haryana" },
+    { value: "HP", label: "Himachal Pradesh" },
+    { value: "JK", label: "Jammu and Kashmir" },
+    { value: "JH", label: "Jharkhand" },
+    { value: "KA", label: "Karnataka" },
+    { value: "KL", label: "Kerala" },
+    { value: "LA", label: "Ladakh" },
+    { value: "LD", label: "Lakshadweep" },
+    { value: "MP", label: "Madhya Pradesh" },
+    { value: "MH", label: "Maharashtra" },
+    { value: "MN", label: "Manipur" },
+    { value: "ML", label: "Meghalaya" },
+    { value: "MZ", label: "Mizoram" },
+    { value: "NL", label: "Nagaland" },
+    { value: "OR", label: "Odisha" },
+    { value: "PY", label: "Puducherry" },
+    { value: "PB", label: "Punjab" },
+    { value: "RJ", label: "Rajasthan" },
+    { value: "SK", label: "Sikkim" },
+    { value: "TN", label: "Tamil Nadu" },
+    { value: "TG", label: "Telangana" },
+    { value: "TR", label: "Tripura" },
+    { value: "UP", label: "Uttar Pradesh" },
+    { value: "UT", label: "Uttarakhand" },
+    { value: "WB", label: "West Bengal" },
   ]
 
-  const shippingCost = deliveryMethod === "express" ? 25.99 : deliveryMethod === "overnight" ? 49.99 : 9.99
-  const tax = total * 0.08875 // 8.875% tax
+  // Calculate shipping cost per product
+  const calculateShipping = () => {
+    let totalShipping = 0
+    items.forEach(item => {
+      if (!item.freeShipping) {
+        const itemShipping = item.shippingCost || 50 // Default ₹50
+        totalShipping += itemShipping
+      }
+    })
+    // If order total > threshold, free shipping
+    const threshold = settings.freeShippingThreshold || 5000
+    return total > threshold ? 0 : totalShipping
+  }
+
+  const shippingCost = calculateShipping()
+  const taxRate = settings.taxRate || 18
+  const tax = total * (taxRate / 100)
   const finalTotal = total + shippingCost + tax
 
   const handleInputChange = (field: string, value: string) => {
@@ -67,11 +181,6 @@ export default function CheckoutPage() {
 
     if (items.length === 0) {
       toast.error("Your cart is empty")
-      return
-    }
-
-    if (!agreeToTerms) {
-      toast.error("Please agree to the terms and conditions")
       return
     }
 
@@ -162,6 +271,26 @@ export default function CheckoutPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Saved Addresses Dropdown */}
+                {savedAddresses.length > 0 && (
+                  <div className="space-y-2">
+                    <Label>Saved Addresses</Label>
+                    <select
+                      value={selectedAddress}
+                      onChange={(e) => handleAddressSelect(e.target.value)}
+                      className="w-full p-2 border rounded-md bg-background"
+                    >
+                      <option value="">Enter new address</option>
+                      {savedAddresses.map((addr: any) => (
+                        <option key={addr._id} value={addr._id}>
+                          {addr.type} - {addr.street}, {addr.city}, {addr.state} {addr.zipCode}
+                          {addr.isDefault && " (Default)"}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="firstName">First Name</Label>
@@ -236,19 +365,37 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="zipCode">ZIP Code</Label>
+                    <Label htmlFor="zipCode">PIN Code</Label>
                     <Input
                       id="zipCode"
                       value={shippingInfo.zipCode}
                       onChange={(e) => handleInputChange("zipCode", e.target.value)}
+                      placeholder="e.g., 110001"
+                      maxLength={6}
                       required
                     />
                   </div>
                 </div>
+
+                {/* Save Address Option */}
+                {session?.user && !selectedAddress && (
+                  <div className="flex items-center space-x-2 pt-4 border-t">
+                    <input
+                      type="checkbox"
+                      id="saveAddress"
+                      checked={saveAddress}
+                      onChange={(e) => setSaveAddress(e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300"
+                    />
+                    <Label htmlFor="saveAddress" className="cursor-pointer text-sm">
+                      Save this address for future orders
+                    </Label>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            {/* Delivery Method */}
+          {/* Delivery Method */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -261,21 +408,21 @@ export default function CheckoutPage() {
                   <RadioGroupItem 
                     value="standard" 
                     id="standard"
-                    label="Standard Delivery (5-7 business days) - $9.99"
+                    label="Standard Delivery (5-7 business days) - ₹50"
                     checked={deliveryMethod === "standard"}
                     onChange={setDeliveryMethod}
                   />
                   <RadioGroupItem 
                     value="express" 
                     id="express"
-                    label="Express Delivery (2-3 business days) - $25.99"
+                    label="Express Delivery (2-3 business days) - ₹150"
                     checked={deliveryMethod === "express"}
                     onChange={setDeliveryMethod}
                   />
                   <RadioGroupItem 
                     value="overnight" 
                     id="overnight"
-                    label="Overnight Delivery (Next business day) - $49.99"
+                    label="Same Day Delivery (Within 24 hours) - ₹300"
                     checked={deliveryMethod === "overnight"}
                     onChange={setDeliveryMethod}
                   />
@@ -293,27 +440,22 @@ export default function CheckoutPage() {
               </CardHeader>
               <CardContent>
                 <RadioGroup className="space-y-2">
-                  <RadioGroupItem 
-                    value="card" 
-                    id="card"
-                    label="Credit/Debit Card"
-                    checked={paymentMethod === "card"}
-                    onChange={setPaymentMethod}
-                  />
-                  <RadioGroupItem 
-                    value="paypal" 
-                    id="paypal"
-                    label="PayPal"
-                    checked={paymentMethod === "paypal"}
-                    onChange={setPaymentMethod}
-                  />
-                  <RadioGroupItem 
-                    value="apple_pay" 
-                    id="apple_pay"
-                    label="Apple Pay"
-                    checked={paymentMethod === "apple_pay"}
-                    onChange={setPaymentMethod}
-                  />
+                  {settings.paymentGateways && settings.paymentGateways
+                    .filter(gateway => gateway.status === 'enabled')
+                    .map(gateway => (
+                      <RadioGroupItem 
+                        key={gateway.provider}
+                        value={gateway.provider.toLowerCase()} 
+                        id={gateway.provider.toLowerCase()}
+                        label={gateway.name}
+                        checked={paymentMethod === gateway.provider.toLowerCase()}
+                        onChange={setPaymentMethod}
+                      />
+                    ))
+                  }
+                  {(!settings.paymentGateways || settings.paymentGateways.length === 0) && (
+                    <p className="text-sm text-muted-foreground">No payment methods available</p>
+                  )}
                 </RadioGroup>
               </CardContent>
             </Card>
@@ -332,16 +474,21 @@ export default function CheckoutPage() {
               </CardContent>
             </Card>
 
-            {/* Terms Agreement */}
-            <div className="flex items-start gap-3 p-4 border-2 border-gray-300 rounded-xl">
-              <Checkbox
-                checked={agreeToTerms}
-                onCheckedChange={setAgreeToTerms}
-              />
-              <label className="text-sm text-gray-900 cursor-pointer" onClick={() => setAgreeToTerms(!agreeToTerms)}>
-                I agree to the <a href="/terms" className="underline text-blue-600">terms and conditions</a> and <a href="/privacy" className="underline text-blue-600">privacy policy</a>
-              </label>
-            </div>
+            {/* Terms Notice */}
+            <Card className="border-blue-200 bg-blue-50">
+              <CardContent className="pt-6">
+                <p className="text-sm text-gray-700">
+                  By placing this order, you agree to our{" "}
+                  <a href="/terms" className="underline text-blue-600 hover:text-blue-800" target="_blank" rel="noopener noreferrer">
+                    Terms & Conditions
+                  </a>{" "}
+                  and{" "}
+                  <a href="/privacy" className="underline text-blue-600 hover:text-blue-800" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </a>
+                </p>
+              </CardContent>
+            </Card>
           </form>
         </div>
 
@@ -367,7 +514,7 @@ export default function CheckoutPage() {
                     <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">{formatPrice(item.price * item.quantity, settings.currencySymbol)}</p>
                   </div>
                 </div>
               ))}
@@ -377,20 +524,20 @@ export default function CheckoutPage() {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>{formatPrice(total, settings.currencySymbol)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span>${shippingCost.toFixed(2)}</span>
+                  <span>{formatPrice(shippingCost, settings.currencySymbol)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Tax</span>
-                  <span>${tax.toFixed(2)}</span>
+                  <span>{settings.taxLabel || 'Tax'} ({taxRate}%)</span>
+                  <span>{formatPrice(tax, settings.currencySymbol)}</span>
                 </div>
                 <div className="border-t-2 border-gray-200 my-3"></div>
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span>${finalTotal.toFixed(2)}</span>
+                  <span>{formatPrice(finalTotal, settings.currencySymbol)}</span>
                 </div>
               </div>
 
@@ -398,11 +545,11 @@ export default function CheckoutPage() {
                 type="submit"
                 className="w-full"
                 size="lg"
-                disabled={loading || !agreeToTerms}
+                disabled={loading}
                 onClick={handlePlaceOrder}
               >
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Place Order - ${finalTotal.toFixed(2)}
+                {paymentMethod === "cod" ? "Place Order" : "Proceed to Payment"} - {formatPrice(finalTotal, settings.currencySymbol)}
               </Button>
             </CardContent>
           </Card>

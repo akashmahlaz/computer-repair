@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
 import { Button } from "@/components/mobile"
 import { Badge } from "@/components/mobile"
@@ -20,92 +20,102 @@ import {
   AlertCircle,
   DollarSign,
   ShoppingCart,
-  TrendingUp
+  TrendingUp,
+  Loader2
 } from "lucide-react"
+import { toast } from "sonner"
+import { format } from "date-fns"
+import { formatPrice } from "@/lib/currency"
+import { useSettings } from "@/lib/settings-context"
 
-// Mock orders data
-const orders = [
-  {
-    id: "ORD-001",
-    orderNumber: "CSR-1705123456789",
-    customer: {
-      name: "John Smith",
-      email: "john@example.com",
-      phone: "+1234567890"
-    },
-    items: [
-      { name: "Gaming Laptop RTX 4060", price: 1299, quantity: 1 }
-    ],
-    total: 1299,
-    status: "processing",
-    paymentStatus: "paid",
-    shippingAddress: "123 Main St, City, State 12345",
-    orderDate: "2024-01-15T10:30:00Z",
-    deliveryMethod: "standard",
-    trackingNumber: "TRK123456789"
-  },
-  {
-    id: "ORD-002",
-    orderNumber: "CSR-1705123456790", 
-    customer: {
-      name: "Sarah Johnson",
-      email: "sarah@example.com",
-      phone: "+1234567891"
-    },
-    items: [
-      { name: "Custom PC Build", price: 2450, quantity: 1 }
-    ],
-    total: 2450,
-    status: "completed",
-    paymentStatus: "paid",
-    shippingAddress: "456 Oak Ave, Town, State 67890",
-    orderDate: "2024-01-14T14:20:00Z",
-    deliveryMethod: "express",
-    trackingNumber: "TRK123456790"
-  },
-  {
-    id: "ORD-003",
-    orderNumber: "CSR-1705123456791",
-    customer: {
-      name: "Mike Davis", 
-      email: "mike@example.com",
-      phone: "+1234567892"
-    },
-    items: [
-      { name: "MacBook Pro 14\"", price: 1999, quantity: 1 }
-    ],
-    total: 1999,
-    status: "pending",
-    paymentStatus: "pending",
-    shippingAddress: "789 Pine St, Village, State 13579",
-    orderDate: "2024-01-14T09:15:00Z",
-    deliveryMethod: "overnight",
-    trackingNumber: null
+interface Order {
+  _id: string
+  orderNumber: string
+  userId: string
+  items: Array<{
+    productId: string
+    name: string
+    price: number
+    quantity: number
+    image?: string
+  }>
+  subtotal: number
+  tax: number
+  shipping: number
+  total: number
+  status: string
+  paymentStatus: string
+  paymentMethod?: string
+  shippingAddress: {
+    name: string
+    phone: string
+    street: string
+    city: string
+    state: string
+    zipCode: string
   }
+  trackingNumber?: string
+  createdAt: string
+}
+
+const orderStatusOptions: SelectOption[] = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "processing", label: "Processing" },
+  { value: "shipped", label: "Shipped" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" }
 ]
 
-const orderStatuses = ["All", "pending", "processing", "shipped", "completed", "cancelled"]
-const paymentStatuses = ["All", "pending", "paid", "failed", "refunded"]
-
-const orderStatusOptions: SelectOption[] = orderStatuses.map(status => ({ value: status, label: status }))
-const paymentStatusOptions: SelectOption[] = paymentStatuses.map(status => ({ value: status, label: status }))
+const paymentStatusOptions: SelectOption[] = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "paid", label: "Paid" },
+  { value: "failed", label: "Failed" },
+  { value: "refunded", label: "Refunded" }
+]
 
 export default function AdminOrders() {
+  const { settings } = useSettings()
+  const [orders, setOrders] = useState<Order[]>([])
+  const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
-  const [selectedStatus, setSelectedStatus] = useState("All")
-  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("All")
-  const [selectedOrder, setSelectedOrder] = useState<typeof orders[0] | null>(null)
+  const [selectedStatus, setSelectedStatus] = useState("all")
+  const [selectedPaymentStatus, setSelectedPaymentStatus] = useState("all")
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
+
+  useEffect(() => {
+    fetchOrders()
+  }, [selectedStatus, selectedPaymentStatus])
+
+  async function fetchOrders() {
+    try {
+      setLoading(true)
+      const params = new URLSearchParams()
+      if (selectedStatus !== 'all') params.append('status', selectedStatus)
+      if (selectedPaymentStatus !== 'all') params.append('paymentStatus', selectedPaymentStatus)
+      
+      const res = await fetch(`/api/admin/orders?${params}`)
+      if (res.ok) {
+        const data = await res.json()
+        setOrders(data.orders || [])
+      } else {
+        toast.error('Failed to fetch orders')
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error)
+      toast.error('Failed to fetch orders')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = 
       order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.customer.email.toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesStatus = selectedStatus === "All" || order.status === selectedStatus
-    const matchesPayment = selectedPaymentStatus === "All" || order.paymentStatus === selectedPaymentStatus
-    
-    return matchesSearch && matchesStatus && matchesPayment
+      order.shippingAddress.name.toLowerCase().includes(searchTerm.toLowerCase())
+    return matchesSearch
   })
 
   const totalOrders = orders.length
@@ -260,59 +270,73 @@ export default function AdminOrders() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredOrders.map((order) => (
-              <TableRow key={order.id}>
-                <TableCell>
-                  <div>
-                    <p className="font-medium">{order.orderNumber}</p>
-                    <p className="text-sm text-muted-foreground">#{order.id}</p>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div>
-                    <p className="font-medium">{order.customer.name}</p>
-                    <p className="text-sm text-muted-foreground">{order.customer.email}</p>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div>
-                    <p className="font-medium">{order.items.length} item{order.items.length > 1 ? 's' : ''}</p>
-                    <p className="text-sm text-muted-foreground">{order.items[0].name}</p>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <p className="font-medium">${order.total}</p>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={getStatusColor(order.status)} className="flex items-center w-fit">
-                    {getStatusIcon(order.status)}
-                    <span className="ml-1 capitalize">{order.status}</span>
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={order.paymentStatus === "paid" ? "default" : "secondary"}>
-                    {order.paymentStatus}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <p className="text-sm">
-                    {new Date(order.orderDate).toLocaleDateString()}
-                  </p>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={() => {
-                      setSelectedOrder(order)
-                      setIsDialogOpen(true)
-                    }}
-                  >
-                    <Eye className="h-4 w-4" />
-                  </Button>
+            {loading ? (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin mx-auto" />
                 </TableCell>
               </TableRow>
-            ))}
+            ) : filteredOrders.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  No orders found
+                </TableCell>
+              </TableRow>
+            ) : (
+              filteredOrders.map((order) => (
+                <TableRow key={order._id}>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium">{order.orderNumber}</p>
+                      <p className="text-sm text-muted-foreground">#{order._id.slice(-8)}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium">{order.shippingAddress.name}</p>
+                      <p className="text-sm text-muted-foreground">{order.shippingAddress.phone}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div>
+                      <p className="font-medium">{order.items.length} item{order.items.length > 1 ? 's' : ''}</p>
+                      <p className="text-sm text-muted-foreground">{order.items[0]?.name || 'N/A'}</p>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <p className="font-medium">{formatPrice(order.total, settings.currencySymbol)}</p>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusColor(order.status)} className="flex items-center w-fit">
+                      {getStatusIcon(order.status)}
+                      <span className="ml-1 capitalize">{order.status}</span>
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={order.paymentStatus === "paid" ? "default" : "secondary"}>
+                      {order.paymentStatus}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <p className="text-sm">
+                      {new Date(order.createdAt).toLocaleDateString()}
+                    </p>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => {
+                        setSelectedOrder(order)
+                        setIsDialogOpen(true)
+                      }}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
           </TableBody>
         </Table>
       </Card>
@@ -329,9 +353,8 @@ export default function AdminOrders() {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <p className="text-sm font-medium">Customer</p>
-                <p className="text-sm text-muted-foreground">{selectedOrder.customer.name}</p>
-                <p className="text-sm text-muted-foreground">{selectedOrder.customer.email}</p>
-                <p className="text-sm text-muted-foreground">{selectedOrder.customer.phone}</p>
+                <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress.name}</p>
+                <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress.phone}</p>
               </div>
               <div>
                 <p className="text-sm font-medium">Order Info</p>
@@ -344,26 +367,42 @@ export default function AdminOrders() {
               </div>
             </div>
             
-            <div>
+              <div>
               <p className="text-sm font-medium mb-2">Items</p>
               <div className="border rounded-lg p-3">
                 {selectedOrder.items.map((item, index) => (
                   <div key={index} className="flex justify-between">
                     <span className="text-sm">{item.name} x{item.quantity}</span>
-                    <span className="text-sm font-medium">${item.price}</span>
+                    <span className="text-sm font-medium">{formatPrice(item.price, settings.currencySymbol)}</span>
                   </div>
                 ))}
                 <hr className="my-2" />
-                <div className="flex justify-between font-medium">
+                <div className="flex justify-between">
+                  <span className="text-sm">Subtotal</span>
+                  <span className="text-sm">{formatPrice(selectedOrder.subtotal, settings.currencySymbol)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm">Shipping</span>
+                  <span className="text-sm">{formatPrice(selectedOrder.shipping, settings.currencySymbol)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm">{settings.taxLabel || 'Tax'} ({settings.taxRate || 18}%)</span>
+                  <span className="text-sm">{formatPrice(selectedOrder.tax, settings.currencySymbol)}</span>
+                </div>
+                <hr className="my-2" />
+                <div className="flex justify-between font-bold">
                   <span>Total</span>
-                  <span>${selectedOrder.total}</span>
+                  <span>{formatPrice(selectedOrder.total, settings.currencySymbol)}</span>
                 </div>
               </div>
             </div>
             
             <div>
               <p className="text-sm font-medium">Shipping Address</p>
-              <p className="text-sm text-muted-foreground">{selectedOrder.shippingAddress}</p>
+              <p className="text-sm text-muted-foreground">
+                {selectedOrder.shippingAddress.street}<br />
+                {selectedOrder.shippingAddress.city}, {selectedOrder.shippingAddress.state} {selectedOrder.shippingAddress.zipCode}
+              </p>
             </div>
             
             {selectedOrder.trackingNumber && (

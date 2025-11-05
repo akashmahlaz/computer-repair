@@ -82,6 +82,8 @@ export interface IProduct extends Document {
   status: "active" | "inactive" | "discontinued"
   featured: boolean
   trending: boolean
+  freeShipping: boolean
+  shippingCost: number
   seo: {
     slug: string
     title?: string
@@ -135,8 +137,10 @@ const productSchema = new Schema<IProduct>({
   },
   featured: { type: Boolean, default: false },
   trending: { type: Boolean, default: false },
+  freeShipping: { type: Boolean, default: false },
+  shippingCost: { type: Number, default: 50 },
   seo: {
-    slug: { type: String, required: true },
+    slug: { type: String, required: true, unique: true },
     title: { type: String },
     description: { type: String },
     keywords: [{ type: String }]
@@ -169,6 +173,12 @@ export interface IOrder extends Document {
   status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled"
   paymentStatus: "pending" | "paid" | "failed" | "refunded"
   paymentMethod?: string
+  payment?: {
+    razorpayOrderId?: string
+    razorpayPaymentId?: string
+    razorpaySignature?: string
+    paidAt?: Date
+  }
   shippingAddress: {
     name: string
     phone: string
@@ -216,6 +226,12 @@ const orderSchema = new Schema<IOrder>({
     default: "pending" 
   },
   paymentMethod: { type: String },
+  payment: {
+    razorpayOrderId: { type: String },
+    razorpayPaymentId: { type: String },
+    razorpaySignature: { type: String },
+    paidAt: { type: Date }
+  },
   shippingAddress: {
     name: { type: String, required: true },
     phone: { type: String, required: true },
@@ -356,6 +372,65 @@ const brandSchema = new Schema<IBrand>({
   order: { type: Number, default: 0 }
 }, { timestamps: true })
 
+// Settings Model
+export interface ISettings extends Document {
+  _id: string
+  currency: string
+  currencySymbol: string
+  timezone: string
+  language: string
+  taxRate: number
+  taxLabel: string
+  freeShippingThreshold: number
+  paymentGateways: Array<{
+    name: string
+    provider: "razorpay" | "stripe" | "paypal" | "phonepe" | "cod"
+    keyId?: string
+    keySecret?: string
+    enabled: boolean
+    status: "active" | "inactive"
+  }>
+  shippingProviders: Array<{
+    name: string
+    provider: string
+    enabled: boolean
+    codEnabled: boolean
+  }>
+  updatedAt: Date
+}
+
+const settingsSchema = new Schema<ISettings>({
+  currency: { type: String, default: "INR" },
+  currencySymbol: { type: String, default: "₹" },
+  timezone: { type: String, default: "Asia/Kolkata" },
+  language: { type: String, default: "en" },
+  taxRate: { type: Number, default: 18 },
+  taxLabel: { type: String, default: "GST" },
+  freeShippingThreshold: { type: Number, default: 5000 },
+  paymentGateways: [{
+    name: { type: String, required: true },
+    provider: { 
+      type: String, 
+      enum: ["razorpay", "stripe", "paypal", "phonepe", "cod"],
+      required: true 
+    },
+    keyId: { type: String },
+    keySecret: { type: String },
+    enabled: { type: Boolean, default: false },
+    status: { 
+      type: String, 
+      enum: ["active", "inactive"],
+      default: "inactive" 
+    }
+  }],
+  shippingProviders: [{
+    name: { type: String, required: true },
+    provider: { type: String, required: true },
+    enabled: { type: Boolean, default: false },
+    codEnabled: { type: Boolean, default: false }
+  }]
+}, { timestamps: true })
+
 // Export models
 export const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema)
 export const Product = mongoose.models.Product || mongoose.model<IProduct>("Product", productSchema)
@@ -363,3 +438,4 @@ export const Order = mongoose.models.Order || mongoose.model<IOrder>("Order", or
 export const RepairRequest = mongoose.models.RepairRequest || mongoose.model<IRepairRequest>("RepairRequest", repairRequestSchema)
 export const Category = mongoose.models.Category || mongoose.model<ICategory>("Category", categorySchema)
 export const Brand = mongoose.models.Brand || mongoose.model<IBrand>("Brand", brandSchema)
+export const Settings = mongoose.models.Settings || mongoose.model<ISettings>('Settings', settingsSchema)

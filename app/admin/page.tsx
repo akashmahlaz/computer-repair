@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
 import { Badge } from "@/components/mobile"
 import { Progress } from "@/components/mobile"
@@ -16,96 +16,160 @@ import {
   AlertTriangle,
   CheckCircle,
   Clock,
-  ArrowUpRight
+  ArrowUpRight,
+  Loader2
 } from "lucide-react"
+import { formatPrice } from "@/lib/currency"
+import { useSettings } from "@/lib/settings-context"
 import Link from "next/link"
+import { toast } from "sonner"
 
-// Mock data - in production, this would come from API calls
-const dashboardStats = {
+interface DashboardStats {
   revenue: {
-    total: 45230,
-    growth: 12.5,
-    trend: "up"
-  },
+    total: number
+    growth: number
+    trend: string
+  }
   orders: {
-    total: 156,
-    pending: 23,
-    completed: 133,
-    growth: 8.2
-  },
+    total: number
+    pending: number
+    completed: number
+    growth: number
+  }
   repairs: {
-    total: 89,
-    pending: 12,
-    inProgress: 8,
-    completed: 69,
-    growth: 15.3
-  },
+    total: number
+    pending: number
+    inProgress: number
+    completed: number
+    growth: number
+  }
   customers: {
-    total: 234,
-    new: 18,
-    growth: 6.7
+    total: number
+    new: number
+    growth: number
   }
 }
 
-const recentOrders = [
-  {
-    id: "ORD-001",
-    customer: "John Smith",
-    product: "Gaming Laptop RTX 4060",
-    amount: 1299,
-    status: "processing",
-    date: "2024-01-15"
-  },
-  {
-    id: "ORD-002", 
-    customer: "Sarah Johnson",
-    product: "Custom PC Build",
-    amount: 2450,
-    status: "completed",
-    date: "2024-01-14"
-  },
-  {
-    id: "ORD-003",
-    customer: "Mike Davis",
-    product: "MacBook Pro Repair",
-    amount: 450,
-    status: "pending",
-    date: "2024-01-14"
-  }
-]
+interface Order {
+  _id: string
+  orderNumber: string
+  items: Array<{ name: string; price: number; quantity: number }>
+  total: number
+  status: string
+  createdAt: string
+  shippingInfo?: { firstName: string; lastName: string }
+}
 
-const recentRepairs = [
-  {
-    id: "RPR-001",
-    customer: "Alice Brown", 
-    device: "iPhone 13",
-    issue: "Screen replacement",
-    status: "completed",
-    technician: "Tech A",
-    date: "2024-01-15"
+interface Repair {
+  _id: string
+  ticketNumber: string
+  customerName?: string
+  deviceType: string
+  brand: string
+  deviceModel: string
+  issueDescription: string
+  status: string
+  assignedTechnician?: string
+  createdAt: string
+}
+
+const initialStats: DashboardStats = {
+  revenue: {
+    total: 0,
+    growth: 0,
+    trend: "up"
   },
-  {
-    id: "RPR-002",
-    customer: "Bob Wilson",
-    device: "Dell Laptop",
-    issue: "Hard drive replacement", 
-    status: "in-progress",
-    technician: "Tech B",
-    date: "2024-01-14"
+  orders: {
+    total: 0,
+    pending: 0,
+    completed: 0,
+    growth: 0
   },
-  {
-    id: "RPR-003",
-    customer: "Carol White",
-    device: "Custom PC",
-    issue: "GPU troubleshooting",
-    status: "pending",
-    technician: null,
-    date: "2024-01-13"
+  repairs: {
+    total: 0,
+    pending: 0,
+    inProgress: 0,
+    completed: 0,
+    growth: 0
+  },
+  customers: {
+    total: 0,
+    new: 0,
+    growth: 0
   }
-]
+}
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState("orders")
+  const { settings } = useSettings()
+  const [activeTab, setActiveTab] = useState("overview")
+  const [stats, setStats] = useState<DashboardStats>(initialStats)
+  const [recentOrders, setRecentOrders] = useState<Order[]>([])
+  const [recentRepairs, setRecentRepairs] = useState<Repair[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchDashboardData()
+  }, [])
+
+  async function fetchDashboardData() {
+    try {
+      setLoading(true)
+      
+      // Fetch orders
+      const ordersRes = await fetch('/api/admin/orders?limit=5')
+      if (ordersRes.ok) {
+        const ordersData = await ordersRes.json()
+        const orders = ordersData.orders || []
+        setRecentOrders(orders)
+        
+        // Calculate order stats
+        const totalOrders = ordersData.total || 0
+        const pendingOrders = orders.filter((o: Order) => o.status === 'pending').length
+        const completedOrders = orders.filter((o: Order) => o.status === 'completed').length
+        const totalRevenue = orders.reduce((sum: number, o: Order) => sum + o.total, 0)
+        
+        setStats(prev => ({
+          ...prev,
+          revenue: { ...prev.revenue, total: totalRevenue },
+          orders: { ...prev.orders, total: totalOrders, pending: pendingOrders, completed: completedOrders }
+        }))
+      }
+      
+      // Fetch repairs
+      const repairsRes = await fetch('/api/admin/repairs?limit=5')
+      if (repairsRes.ok) {
+        const repairsData = await repairsRes.json()
+        const repairs = repairsData.repairs || []
+        setRecentRepairs(repairs)
+        
+        const totalRepairs = repairsData.total || 0
+        const pendingRepairs = repairs.filter((r: Repair) => r.status === 'pending').length
+        const inProgressRepairs = repairs.filter((r: Repair) => r.status === 'in-progress').length
+        const completedRepairs = repairs.filter((r: Repair) => r.status === 'completed').length
+        
+        setStats(prev => ({
+          ...prev,
+          repairs: { ...prev.repairs, total: totalRepairs, pending: pendingRepairs, inProgress: inProgressRepairs, completed: completedRepairs }
+        }))
+      }
+      
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error)
+      toast.error('Failed to load dashboard data')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    )
+  }
+
+  const dashboardStats = stats
 
   return (
     <div className="space-y-6">
@@ -259,25 +323,36 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {recentOrders.map((order) => (
-                      <div key={order.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="space-y-1">
-                          <p className="font-medium">{order.id}</p>
-                          <p className="text-sm text-muted-foreground">{order.customer}</p>
-                          <p className="text-sm">{order.product}</p>
+                    {recentOrders.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-4">No recent orders</p>
+                    ) : (
+                      recentOrders.map((order) => (
+                        <div key={order._id} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div className="space-y-1">
+                            <p className="font-medium">{order.orderNumber}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {order.shippingInfo?.firstName} {order.shippingInfo?.lastName}
+                            </p>
+                            <p className="text-sm">
+                              {order.items[0]?.name}
+                              {order.items.length > 1 && ` +${order.items.length - 1} more`}
+                            </p>
+                          </div>
+                          <div className="text-right space-y-1">
+                            <p className="font-medium">{formatPrice(order.total, settings.currencySymbol)}</p>
+                            <Badge variant={
+                              order.status === "completed" ? "default" : 
+                              order.status === "processing" ? "secondary" : "outline"
+                            }>
+                              {order.status}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(order.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
                         </div>
-                        <div className="text-right space-y-1">
-                          <p className="font-medium">${order.amount}</p>
-                          <Badge variant={
-                            order.status === "completed" ? "default" : 
-                            order.status === "processing" ? "secondary" : "outline"
-                          }>
-                            {order.status}
-                          </Badge>
-                          <p className="text-xs text-muted-foreground">{order.date}</p>
-                        </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -301,33 +376,39 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {recentRepairs.map((repair) => (
-                      <div key={repair.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="space-y-1">
-                          <p className="font-medium">{repair.id}</p>
-                          <p className="text-sm text-muted-foreground">{repair.customer}</p>
-                          <p className="text-sm">{repair.device} - {repair.issue}</p>
-                          {repair.technician && (
-                            <p className="text-xs text-muted-foreground">Assigned to: {repair.technician}</p>
-                          )}
-                        </div>
-                        <div className="text-right space-y-1">
-                          <Badge variant={
-                            repair.status === "completed" ? "default" : 
-                            repair.status === "in-progress" ? "secondary" : "outline"
-                          }>
-                            {repair.status === "in-progress" ? (
-                              <><Clock className="mr-1 h-3 w-3" />In Progress</>
-                            ) : repair.status === "completed" ? (
-                              <><CheckCircle className="mr-1 h-3 w-3" />Completed</>
-                            ) : (
-                              <><AlertTriangle className="mr-1 h-3 w-3" />Pending</>
+                    {recentRepairs.length === 0 ? (
+                      <p className="text-center text-muted-foreground py-4">No recent repairs</p>
+                    ) : (
+                      recentRepairs.map((repair) => (
+                        <div key={repair._id} className="flex items-center justify-between p-4 border rounded-lg">
+                          <div className="space-y-1">
+                            <p className="font-medium">{repair.ticketNumber}</p>
+                            <p className="text-sm text-muted-foreground">{repair.customerName || 'Unknown'}</p>
+                            <p className="text-sm">{repair.deviceType} ({repair.brand}) - {repair.issueDescription}</p>
+                            {repair.assignedTechnician && (
+                              <p className="text-xs text-muted-foreground">Assigned to: {repair.assignedTechnician}</p>
                             )}
-                          </Badge>
-                          <p className="text-xs text-muted-foreground">{repair.date}</p>
+                          </div>
+                          <div className="text-right space-y-1">
+                            <Badge variant={
+                              repair.status === "completed" ? "default" : 
+                              repair.status === "in-progress" ? "secondary" : "outline"
+                            }>
+                              {repair.status === "in-progress" ? (
+                                <><Clock className="mr-1 h-3 w-3" />In Progress</>
+                              ) : repair.status === "completed" ? (
+                                <><CheckCircle className="mr-1 h-3 w-3" />Completed</>
+                              ) : (
+                                <><AlertTriangle className="mr-1 h-3 w-3" />Pending</>
+                              )}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(repair.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </CardContent>
               </Card>

@@ -23,6 +23,8 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { formatPrice } from "@/lib/currency"
+import { useSettings } from "@/lib/settings-context"
 
 interface OrderItem {
   productId: string
@@ -165,7 +167,7 @@ export default function OrderDetailsPage() {
             <Badge className={getStatusColor(order.fulfillmentStatus)}>
               {order.fulfillmentStatus.charAt(0).toUpperCase() + order.fulfillmentStatus.slice(1)}
             </Badge>
-            <p className="text-2xl font-bold mt-2">${order.total.toFixed(2)}</p>
+            <p className="text-2xl font-bold mt-2">{formatPrice(order.total)}</p>
           </div>
         </div>
 
@@ -241,11 +243,11 @@ export default function OrderDetailsPage() {
                   <div className="flex-1">
                     <h3 className="font-medium">{item.name}</h3>
                     <p className="text-sm text-muted-foreground">
-                      Qty: {item.quantity} × ${item.price.toFixed(2)}
+                      Qty: {item.quantity} × {formatPrice(item.price)}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="font-medium">{formatPrice(item.price * item.quantity)}</p>
                   </div>
                 </div>
               ))}
@@ -255,20 +257,20 @@ export default function OrderDetailsPage() {
               <div className="space-y-2">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span>${order.subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
-                  <span>${order.shippingCost.toFixed(2)}</span>
+                  <span>{formatPrice(order.shippingCost)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Tax</span>
-                  <span>${order.tax.toFixed(2)}</span>
+                  <span>GST (18%)</span>
+                  <span>{formatPrice(order.tax)}</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between font-bold text-lg">
                   <span>Total</span>
-                  <span>${order.total.toFixed(2)}</span>
+                  <span>{formatPrice(order.total)}</span>
                 </div>
               </div>
             </CardContent>

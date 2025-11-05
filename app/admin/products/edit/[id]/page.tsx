@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Separator } from "@/components/ui/separator";
-import { CloudinaryUploadWidget } from "@/components/cloudinary-upload-widget";
+import { CloudinaryUploader } from "@/components/CloudinaryUploader";
 
 type VariantStatus = "active" | "inactive" | "out-of-stock";
 
@@ -68,6 +68,8 @@ interface Product {
   status: "active" | "inactive" | "discontinued";
   featured?: boolean;
   trending?: boolean;
+  freeShipping?: boolean;
+  shippingCost?: number;
   hasVariants?: boolean;
   defaultVariant?: string;
   variants?: Array<{
@@ -115,6 +117,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
     status: "active" as "active" | "inactive" | "discontinued",
     featured: false,
     trending: false,
+    freeShipping: false,
+    shippingCost: "50",
     seoTitle: "",
     seoDescription: "",
     seoKeywords: "",
@@ -169,6 +173,8 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
           status: product.status,
           featured: product.featured || false,
           trending: product.trending || false,
+          freeShipping: product.freeShipping || false,
+          shippingCost: product.shippingCost?.toString() || "",
           seoTitle: product.seo?.title || "",
           seoDescription: product.seo?.description || "",
           seoKeywords: product.seo?.keywords?.join(", ") || "",
@@ -870,7 +876,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 <div className="grid grid-cols-3 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="price">
-                      Price ($) <span className="text-destructive">*</span>
+                      Price (₹) <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="price"
@@ -884,7 +890,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="comparePrice">Compare Price ($)</Label>
+                    <Label htmlFor="comparePrice">Compare Price (₹)</Label>
                     <Input
                       id="comparePrice"
                       type="number"
@@ -996,12 +1002,13 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <CloudinaryUploadWidget
-                  currentImages={formData.images}
-                  onUpload={(newImages: string[]) => {
+                <CloudinaryUploader
+                  images={formData.images}
+                  onImagesChange={(newImages) => {
                     setFormData((prev) => ({ ...prev, images: newImages }));
                   }}
-                  maxFiles={10}
+                  maxImages={10}
+                  multiple={true}
                 />
               </CardContent>
             </Card>
@@ -1171,7 +1178,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
 
                                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                                   <div className="space-y-2">
-                                    <Label>Price ($) *</Label>
+                                    <Label>Price (₹) *</Label>
                                     <Input
                                       type="number"
                                       step="0.01"
@@ -1183,7 +1190,7 @@ export default function EditProductPage({ params }: { params: Promise<{ id: stri
                                     />
                                   </div>
                                   <div className="space-y-2">
-                                    <Label>Compare Price ($)</Label>
+                                    <Label>Compare Price (₹)</Label>
                                     <Input
                                       type="number"
                                       step="0.01"

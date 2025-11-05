@@ -14,10 +14,11 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { X, Plus, Loader2, Upload } from "lucide-react";
+import { X, Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
+import { CloudinaryUploader } from "@/components/CloudinaryUploader";
 
 interface ProductFormProps {
   product?: {
@@ -98,6 +99,7 @@ export default function ProductForm({
         .replace(/(^-|-$)/g, "");
       setFormData((prev) => ({ ...prev, slug }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.name, product]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -155,13 +157,6 @@ export default function ProductForm({
       }));
       setNewImage("");
     }
-  };
-
-  const removeImage = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index),
-    }));
   };
 
   const addVideo = () => {
@@ -443,44 +438,36 @@ export default function ProductForm({
             <div className="space-y-4">
               <div>
                 <Label>Product Images</Label>
-                <p className="text-sm text-muted-foreground mb-2">
-                  Add image URLs (Cloudinary, AWS S3, or any public URL)
+                <p className="text-sm text-muted-foreground mb-4">
+                  Upload images directly to Cloudinary or add URLs manually
                 </p>
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="https://example.com/image.jpg"
-                    value={newImage}
-                    onChange={(e) => setNewImage(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
-                  />
-                  <Button type="button" onClick={addImage}>
-                    <Plus className="h-4 w-4" />
-                  </Button>
+                
+                {/* Cloudinary Uploader */}
+                <CloudinaryUploader
+                  images={formData.images}
+                  onImagesChange={(newImages) =>
+                    setFormData({ ...formData, images: newImages })
+                  }
+                  maxImages={10}
+                  multiple={true}
+                />
+                
+                {/* Manual URL Input (optional fallback) */}
+                <div className="mt-6 pt-6 border-t">
+                  <Label className="text-sm">Or add image URL manually</Label>
+                  <div className="flex gap-2 mt-2">
+                    <Input
+                      placeholder="https://example.com/image.jpg"
+                      value={newImage}
+                      onChange={(e) => setNewImage(e.target.value)}
+                      onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addImage())}
+                    />
+                    <Button type="button" onClick={addImage} variant="outline">
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </div>
-
-              {formData.images.length > 0 && (
-                <div className="grid grid-cols-3 gap-4">
-                  {formData.images.map((image, index) => (
-                    <div key={index} className="relative group">
-                      <img
-                        src={image}
-                        alt={`Product ${index + 1}`}
-                        className="w-full h-32 object-cover rounded border"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => removeImage(index)}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </Card>
 

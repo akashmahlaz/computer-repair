@@ -16,10 +16,13 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
+import { useSettings } from "@/lib/settings-context"
 import { toast } from "sonner"
+import { formatPrice } from "@/lib/currency"
 
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clearCart, itemCount } = useCartStore()
+  const { settings } = useSettings()
 
   const handleQuantityChange = (productId: string, newQuantity: number) => {
     if (newQuantity < 1) return
@@ -31,8 +34,10 @@ export default function CartPage() {
     toast.success(`${productName} removed from cart`)
   }
 
-  const shipping = itemCount > 0 ? (total > 100 ? 0 : 15) : 0
-  const tax = total * 0.08 // 8% tax
+  const threshold = settings.freeShippingThreshold || 5000
+  const shipping = itemCount > 0 ? (total > threshold ? 0 : 50) : 0
+  const taxRate = settings.taxRate || 18
+  const tax = total * (taxRate / 100)
   const finalTotal = total + shipping + tax
 
   if (items.length === 0) {
@@ -114,7 +119,7 @@ export default function CartPage() {
 
                       <div className="flex items-center justify-between">
                         <div className="text-2xl font-bold text-primary">
-                          ${item.price.toFixed(2)}
+                          {formatPrice(item.price, settings.currencySymbol)}
                         </div>
 
                         {/* Quantity Controls */}
@@ -145,7 +150,7 @@ export default function CartPage() {
                       </div>
 
                       <div className="text-sm text-muted-foreground">
-                        Subtotal: ${(item.price * item.quantity).toFixed(2)}
+                        Subtotal: {formatPrice(item.price * item.quantity, settings.currencySymbol)}
                       </div>
                     </div>
                   </div>
@@ -182,7 +187,7 @@ export default function CartPage() {
                 <div className="space-y-3">
                   <div className="flex justify-between">
                     <span>Subtotal ({itemCount} items)</span>
-                    <span>${total.toFixed(2)}</span>
+                    <span>{formatPrice(total)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Shipping</span>
@@ -190,26 +195,26 @@ export default function CartPage() {
                       {shipping === 0 ? (
                         <Badge variant="secondary">FREE</Badge>
                       ) : (
-                        `$${shipping.toFixed(2)}`
+                        formatPrice(shipping, settings.currencySymbol)
                       )}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span>Tax</span>
-                    <span>${tax.toFixed(2)}</span>
+                    <span>{settings.taxLabel || 'Tax'} ({taxRate}%)</span>
+                    <span>{formatPrice(tax, settings.currencySymbol)}</span>
                   </div>
                   <div className="border-t-2 border-gray-200 my-3"></div>
                   <div className="flex justify-between text-lg font-bold">
                     <span>Total</span>
-                    <span>${finalTotal.toFixed(2)}</span>
+                    <span>{formatPrice(finalTotal, settings.currencySymbol)}</span>
                   </div>
                 </div>
 
-                {total < 100 && (
+                {total < threshold && (
                   <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
                     <div className="flex items-center gap-2 text-sm text-blue-700">
                       <Truck className="w-4 h-4" />
-                      Add ${(100 - total).toFixed(2)} more for free shipping!
+                      Add {formatPrice(threshold - total, settings.currencySymbol)} more for free shipping!
                     </div>
                   </div>
                 )}

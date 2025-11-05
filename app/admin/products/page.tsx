@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatPrice } from "@/lib/currency";
+import { useSettings } from "@/lib/settings-context";
 
 interface Product {
   _id: string;
@@ -47,6 +49,7 @@ interface Category {
 
 export default function AdminProductsPage() {
   const router = useRouter();
+  const { settings } = useSettings();
   const [products, setProducts] = useState<Product[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -182,13 +185,6 @@ export default function AdminProductsPage() {
 
   const handleEditProduct = (product: Product) => {
     router.push(`/admin/products/edit/${product._id}`);
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(price);
   };
 
   return (
@@ -328,10 +324,10 @@ export default function AdminProductsPage() {
                   </TableCell>
                   <TableCell>
                     <div>
-                      <div className="font-medium">{formatPrice(product.price)}</div>
+                      <div className="font-medium">{formatPrice(product.price, settings.currencySymbol)}</div>
                       {product.comparePrice && (
                         <div className="text-sm text-muted-foreground line-through">
-                          {formatPrice(product.comparePrice)}
+                          {formatPrice(product.comparePrice, settings.currencySymbol)}
                         </div>
                       )}
                     </div>

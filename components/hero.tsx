@@ -83,7 +83,7 @@ export function Hero() {
             <div className="relative">
               <div className="relative h-[450px] w-full overflow-hidden rounded-2xl border-2 border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 shadow-2xl lg:h-[550px]">
                 <Image
-                  src="/images/computer-repair.jpg"
+                  src="https://images.unsplash.com/photo-1604754742629-3e5728249d73?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&q=80&w=870"
                   alt="Professional Computer Repair Services"
                   fill
                   className="object-cover"

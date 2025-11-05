@@ -10,6 +10,8 @@ import { Select } from "@/components/mobile"
 import type { SelectOption } from "@/components/mobile"
 import { Progress } from "@/components/mobile"
 import { toast } from "react-hot-toast"
+import { formatPrice } from "@/lib/currency"
+import { useSettings } from "@/lib/settings-context"
 import { 
   Search, 
   Plus, 
@@ -76,6 +78,7 @@ const statusFilterOptions: SelectOption[] = [
 export default function RepairsPage() {
   const { data: session } = useSession()
   const router = useRouter()
+  const { settings } = useSettings()
   
   const [repairs, setRepairs] = useState<Repair[]>([])
   const [loading, setLoading] = useState(true)
@@ -230,7 +233,7 @@ export default function RepairsPage() {
                       </p>
                       {repair.estimatedCost && (
                         <p className="font-semibold">
-                          Est. ${repair.estimatedCost.toFixed(2)}
+                          Est. {formatPrice(repair.estimatedCost, settings.currencySymbol)}
                         </p>
                       )}
                     </div>
@@ -276,12 +279,12 @@ export default function RepairsPage() {
                       {repair.actualCost ? (
                         <div className="flex items-center gap-1">
                           <DollarSign className="h-4 w-4" />
-                          <span>Final: ${repair.actualCost.toFixed(2)}</span>
+                          <span>Final: {formatPrice(repair.actualCost, settings.currencySymbol)}</span>
                         </div>
                       ) : repair.estimatedCost ? (
                         <div className="flex items-center gap-1">
                           <DollarSign className="h-4 w-4" />
-                          <span>Est: ${repair.estimatedCost.toFixed(2)}</span>
+                          <span>Est: {formatPrice(repair.estimatedCost, settings.currencySymbol)}</span>
                         </div>
                       ) : (
                         <span>Cost TBD</span>
