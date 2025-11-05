@@ -98,7 +98,7 @@ export default function AdminLayout({
               className="w-8 h-8 object-contain"
             />
             <div>
-              <h2 className="text-base font-bold text-gray-900 dark:text-white">Sunny&apos;s Tech</h2>
+              <h2 className="text-base font-bold text-gray-900 dark:text-white">Sunny Computers</h2>
               <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Admin</Badge>
             </div>
           </div>
@@ -133,7 +133,7 @@ export default function AdminLayout({
             />
             {isSidebarExpanded && (
               <div className="overflow-hidden">
-                <h2 className="text-sm font-bold text-gray-900 dark:text-white whitespace-nowrap">Sunny&apos;s Tech</h2>
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white whitespace-nowrap">Sunny Computers</h2>
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0 mt-0.5">Admin Panel</Badge>
               </div>
             )}
@@ -193,7 +193,7 @@ export default function AdminLayout({
                   className="w-10 h-10 object-contain"
                 />
                 <div>
-                  <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny&apos;s Tech</h2>
+                  <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny Computers</h2>
                   <Badge variant="secondary" className="text-xs">Admin Panel</Badge>
                 </div>
               </div>
