@@ -5,6 +5,12 @@ import { MongoClient } from "mongodb";
 const client = new MongoClient(process.env.MONGODB_URI!);
 const db = client.db();
 
+// Debug: Log the base URL being used
+console.log('Better Auth Configuration:');
+console.log('- Base URL:', process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000");
+console.log('- Google Client ID:', process.env.AUTH_GOOGLE_ID?.substring(0, 20) + '...');
+console.log('- Environment:', process.env.NODE_ENV);
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client
@@ -18,6 +24,7 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.AUTH_GOOGLE_ID!,
       clientSecret: process.env.AUTH_GOOGLE_SECRET!,
+      redirectURI: `${process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/auth/callback/google`,
       accessType: "offline", // Always get refresh token
       prompt: "select_account consent", // Always show account selector
     },
