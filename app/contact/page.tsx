@@ -22,31 +22,30 @@ const contactInfo = [
     icon: Phone,
     title: "Phone",
     details: [
-      "+1 (234) 567-8900",
-      "Emergency: +1 (234) 567-8901"
+      "Contact via Email"
     ],
-    action: "Call Now",
-    link: "tel:+12345678900"
+    action: "Send Email",
+    link: "mailto:sunnyqadian@gmail.com"
   },
   {
     icon: Mail,
     title: "Email", 
     details: [
-      "info@sunnyscsr.com",
-      "support@sunnyscsr.com"
+      "sunnyqadian@gmail.com"
     ],
     action: "Send Email",
-    link: "mailto:info@sunnyscsr.com"
+    link: "mailto:sunnyqadian@gmail.com"
   },
   {
     icon: MapPin,
     title: "Address",
     details: [
-      "123 Tech Street",
-      "Computer City, TC 12345"
+      "Sunny Computers",
+      "B03-0500, Buttar Road",
+      "Qadian, Punjab 143516"
     ],
     action: "Get Directions",
-    link: "#"
+    link: "https://www.google.com/maps/place/Qadian,+Punjab+143516/@31.8213882,75.3370222,13z"
   },
   {
     icon: Clock,
@@ -62,12 +61,12 @@ const contactInfo = [
 ]
 
 const serviceAreas = [
-  "Computer City",
-  "Tech Valley", 
-  "Digital District",
-  "Cyber Heights",
-  "Innovation Square",
-  "Hardware Hills"
+  "Qadian",
+  "Batala", 
+  "Gurdaspur",
+  "Pathankot",
+  "Jalandhar",
+  "Amritsar"
 ]
 
 export default function ContactPage() {
@@ -122,9 +121,9 @@ export default function ContactPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg">
-                <a href="tel:+12345678900" className="flex items-center">
-                  <Phone className="mr-2 h-5 w-5" />
-                  Call Now
+                <a href="mailto:sunnyqadian@gmail.com" className="flex items-center">
+                  <Mail className="mr-2 h-5 w-5" />
+                  Email Us
                 </a>
               </Button>
               <Button size="lg" variant="secondary">
@@ -273,20 +272,14 @@ export default function ContactPage() {
                 <CardHeader>
                   <CardTitle>Need Immediate Help?</CardTitle>
                   <CardDescription>
-                    For urgent repairs or emergency service, contact us directly
+                    For urgent repairs or service inquiries, contact us directly
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <Button className="w-full justify-start" size="lg">
-                    <a href="tel:+12345678901" className="flex items-center">
-                      <Phone className="mr-2 h-5 w-5" />
-                      Emergency Line: (234) 567-8901
-                    </a>
-                  </Button>
                   <Button variant="outline" className="w-full justify-start" size="lg">
-                    <a href="mailto:emergency@sunnyscsr.com" className="flex items-center">
+                    <a href="mailto:sunnyqadian@gmail.com" className="flex items-center">
                       <Mail className="mr-2 h-5 w-5" />
-                      emergency@sunnyscsr.com
+                      sunnyqadian@gmail.com
                     </a>
                   </Button>
                 </CardContent>
@@ -340,8 +333,11 @@ export default function ContactPage() {
                         Store Address
                       </div>
                       <p className="text-gray-600">
-                        123 Tech Street<br />
-                        Computer City, TC 12345
+                        Sunny Computers<br />
+                        B03-0500, Buttar Road<br />
+                        Qadian, Punjab 143516<br />
+                        District: Gurdaspur, Tehsil: Batala<br />
+                        India
                       </p>
                     </div>
                     
@@ -367,7 +363,7 @@ export default function ContactPage() {
                     </div>
 
                     <Button variant="outline" className="w-full">
-                      <a href="#" className="flex items-center justify-center w-full">
+                      <a href="https://www.google.com/maps/place/Qadian,+Punjab+143516/@31.8213882,75.3370222,13z" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center w-full">
                         <Navigation className="mr-2 h-4 w-4" />
                         Get Directions
                       </a>

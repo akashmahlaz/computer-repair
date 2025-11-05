@@ -140,127 +140,136 @@ export default function RepairsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">My Repairs</h1>
-          <p className="text-muted-foreground">
-            Track your device repairs and service history
-          </p>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="border-b bg-card">
+        <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-lg sm:text-2xl font-bold truncate">My Repairs</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Track your device repairs
+              </p>
+            </div>
+            <Button onClick={() => router.push("/repairs/request")} size="sm" className="h-8 sm:h-9 text-xs sm:text-sm flex-shrink-0">
+              <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">New Repair</span>
+              <span className="sm:hidden">New</span>
+            </Button>
+          </div>
         </div>
-        <Button onClick={() => router.push("/repairs/request")}>
-          <Plus className="h-4 w-4 mr-2" />
-          New Repair Request
-        </Button>
       </div>
 
-      {/* Filters */}
-      <Card className="mb-6">
-        <CardContent className="pt-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by repair number, device type, brand..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6">
+        {/* Filters */}
+        <Card className="mb-4 sm:mb-6">
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex flex-col gap-3 sm:gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search repairs..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-9 sm:pl-10 h-9 sm:h-10 text-sm"
+                  />
+                </div>
               </div>
+              <Select 
+                value={statusFilter} 
+                onChange={(value) => setStatusFilter(value)}
+                options={statusFilterOptions}
+                placeholder="Filter by status"
+                className="w-full"
+              />
             </div>
-            <Select 
-              value={statusFilter} 
-              onChange={(value) => setStatusFilter(value)}
-              options={statusFilterOptions}
-              placeholder="Filter by status"
-              className="w-full md:w-48"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Repairs List */}
-      {filteredRepairs.length === 0 ? (
-        <Card>
-          <CardContent className="pt-6 text-center">
-            <Wrench className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <h2 className="text-xl font-semibold mb-2">No repairs found</h2>
-            <p className="text-muted-foreground mb-4">
-              {repairs.length === 0 
-                ? "You haven't submitted any repair requests yet." 
-                : "No repairs match your search criteria."
-              }
-            </p>
-            <Button onClick={() => router.push("/repairs/request")}>
-              <Plus className="h-4 w-4 mr-2" />
-              Submit Your First Repair Request
-            </Button>
           </CardContent>
         </Card>
-      ) : (
-        <div className="space-y-4">
-          {filteredRepairs.map((repair) => {
-            const statusInfo = statusConfig[repair.status as keyof typeof statusConfig]
-            const StatusIcon = statusInfo?.icon || Clock
-            const progressPercentage = getProgressPercentage(repair.status)
 
-            return (
-              <Card key={repair._id} className="hover:shadow-md transition-shadow">
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-semibold">{repair.repairNumber}</h3>
-                        <Badge className={`${statusInfo?.color || 'bg-gray-500'} text-white`}>
-                          <StatusIcon className="h-3 w-3 mr-1" />
-                          {statusInfo?.label || repair.status}
-                        </Badge>
-                        <Badge 
-                          variant="outline" 
-                          className={urgencyColors[repair.urgency as keyof typeof urgencyColors]}
-                        >
-                          {repair.urgency.toUpperCase()} PRIORITY
-                        </Badge>
-                      </div>
-                      <p className="text-muted-foreground">
-                        {repair.brand} {repair.deviceModel} ({repair.deviceType})
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm text-muted-foreground">
-                        Created {new Date(repair.createdAt).toLocaleDateString()}
-                      </p>
-                      {repair.estimatedCost && (
-                        <p className="font-semibold">
-                          Est. {formatPrice(repair.estimatedCost, settings.currencySymbol)}
+        {/* Repairs List */}
+        {filteredRepairs.length === 0 ? (
+          <Card>
+            <CardContent className="pt-6 sm:pt-8 text-center py-8 sm:py-12">
+              <Wrench className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+              <h2 className="text-base sm:text-xl font-semibold mb-2">No repairs found</h2>
+              <p className="text-sm text-muted-foreground mb-4 sm:mb-6">
+                {repairs.length === 0 
+                  ? "You haven't submitted any repair requests yet." 
+                  : "No repairs match your search criteria."
+                }
+              </p>
+              <Button onClick={() => router.push("/repairs/request")} size="sm" className="h-8 sm:h-9 text-xs sm:text-sm">
+                <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                New Repair Request
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-3 sm:space-y-4">
+            {filteredRepairs.map((repair) => {
+              const statusInfo = statusConfig[repair.status as keyof typeof statusConfig]
+              const StatusIcon = statusInfo?.icon || Clock
+              const progressPercentage = getProgressPercentage(repair.status)
+
+              return (
+                <Card key={repair._id} className="hover:shadow-md transition-shadow">
+                  <CardHeader className="pb-3 sm:pb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                      <div className="space-y-2 flex-1 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <h3 className="text-sm sm:text-lg font-semibold truncate">{repair.repairNumber}</h3>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Badge className={`${statusInfo?.color || 'bg-gray-500'} text-white text-xs`}>
+                              <StatusIcon className="h-3 w-3 mr-1" />
+                              {statusInfo?.label || repair.status}
+                            </Badge>
+                            <Badge 
+                              variant="outline" 
+                              className={`${urgencyColors[repair.urgency as keyof typeof urgencyColors]} text-xs`}
+                            >
+                              {repair.urgency.toUpperCase()}
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                          {repair.brand} {repair.deviceModel} ({repair.deviceType})
                         </p>
-                      )}
+                      </div>
+                      <div className="text-left sm:text-right flex-shrink-0">
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(repair.createdAt).toLocaleDateString()}
+                        </p>
+                        {repair.estimatedCost && (
+                          <p className="font-semibold text-sm sm:text-base">
+                            {formatPrice(repair.estimatedCost, settings.currencySymbol)}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </CardHeader>
-                
-                <CardContent className="space-y-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Issue Description:</p>
-                    <p className="text-sm">{repair.issueDescription}</p>
-                  </div>
-
-                  {repair.diagnosis && (
+                  </CardHeader>
+                  
+                  <CardContent className="space-y-3 sm:space-y-4">
                     <div>
-                      <p className="text-sm text-muted-foreground mb-1">Diagnosis:</p>
-                      <p className="text-sm">{repair.diagnosis}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground mb-1">Issue:</p>
+                      <p className="text-xs sm:text-sm line-clamp-2">{repair.issueDescription}</p>
                     </div>
-                  )}
 
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium">Repair Progress</span>
-                      <span className="text-sm text-muted-foreground">
-                        {Math.round(progressPercentage)}%
-                      </span>
-                    </div>
-                    <Progress value={progressPercentage} className="h-2" />
+                    {repair.diagnosis && (
+                      <div>
+                        <p className="text-xs sm:text-sm text-muted-foreground mb-1">Diagnosis:</p>
+                        <p className="text-xs sm:text-sm line-clamp-2">{repair.diagnosis}</p>
+                      </div>
+                    )}
+
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs sm:text-sm font-medium">Progress</span>
+                        <span className="text-xs sm:text-sm text-muted-foreground">
+                          {Math.round(progressPercentage)}%
+                        </span>
+                      </div>
+                      <Progress value={progressPercentage} className="h-1.5 sm:h-2" />
                   </div>
 
                   {repair.estimatedCompletion && (
@@ -272,18 +281,18 @@ export default function RepairsPage() {
                     </div>
                   )}
 
-                  <div className="border-t-2 border-gray-200 my-4"></div>
+                  <div className="border-t border-gray-200 my-3 sm:my-4"></div>
 
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
                       {repair.actualCost ? (
                         <div className="flex items-center gap-1">
-                          <DollarSign className="h-4 w-4" />
+                          <DollarSign className="h-3 w-3 sm:h-4 sm:w-4" />
                           <span>Final: {formatPrice(repair.actualCost, settings.currencySymbol)}</span>
                         </div>
                       ) : repair.estimatedCost ? (
                         <div className="flex items-center gap-1">
-                          <DollarSign className="h-4 w-4" />
+                          <DollarSign className="h-3 w-3 sm:h-4 sm:w-4" />
                           <span>Est: {formatPrice(repair.estimatedCost, settings.currencySymbol)}</span>
                         </div>
                       ) : (
@@ -291,22 +300,22 @@ export default function RepairsPage() {
                       )}
                       
                       <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
-                        <span>Updated {new Date(repair.updatedAt).toLocaleDateString()}</span>
+                        <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
+                        <span className="text-xs">{new Date(repair.updatedAt).toLocaleDateString()}</span>
                       </div>
                     </div>
                     
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
-                        <Link href={`/repairs/${repair._id}`} className="flex items-center">
-                          <Eye className="h-4 w-4 mr-1" />
-                          View Details
-                        </Link>
-                      </Button>
+                      <Link href={`/repairs/${repair._id}`} className="flex-1 sm:flex-initial">
+                        <Button variant="outline" size="sm" className="w-full h-7 sm:h-8 text-xs sm:text-sm">
+                          <Eye className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                          View
+                        </Button>
+                      </Link>
                       {(repair.status === "ready_pickup" || repair.status === "completed") && (
-                        <Button size="sm" variant="outline">
-                          <Phone className="h-4 w-4 mr-1" />
-                          Contact Shop
+                        <Button size="sm" variant="outline" className="flex-1 sm:flex-initial h-7 sm:h-8 text-xs sm:text-sm">
+                          <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                          <span className="hidden sm:inline">Contact</span>
                         </Button>
                       )}
                     </div>
@@ -317,6 +326,7 @@ export default function RepairsPage() {
           })}
         </div>
       )}
+      </div>
     </div>
   )
 }

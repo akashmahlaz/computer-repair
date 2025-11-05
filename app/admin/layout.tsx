@@ -14,7 +14,8 @@ import {
   Tags,
   FolderTree,
   Menu,
-  X
+  X,
+  UserCircle
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -62,6 +63,11 @@ export default function AdminLayout({
       title: "Users",
       icon: Users,
       url: "/admin/users",
+    },
+    {
+      title: "Team",
+      icon: UserCircle,
+      url: "/admin/team",
     },
     {
       title: "Analytics",

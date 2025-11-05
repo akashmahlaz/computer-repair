@@ -1,6 +1,5 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/mobile"
 import { Button } from "@/components/mobile"
-import { Badge } from "@/components/mobile"
 import { 
   Award, 
   Users, 
@@ -11,10 +10,10 @@ import {
   Shield,
   Wrench,
   Zap,
-  ArrowRight,
-  User
+  ArrowRight
 } from "lucide-react"
 import Link from "next/link"
+import TeamSection from "@/components/team-section"
 
 const stats = [
   { icon: Users, label: "Happy Customers", value: "500+" },
@@ -43,30 +42,6 @@ const values = [
     icon: Users,
     title: "Customer Focused",
     description: "Your satisfaction is our priority. We provide honest, transparent service every time."
-  }
-]
-
-const team = [
-  {
-    name: "Sunny Patel",
-    role: "Owner & Lead Technician",
-    experience: "10+ years",
-    specialties: ["Laptop Repair", "Custom PC Builds", "Data Recovery"],
-    image: "/placeholder-avatar.jpg"
-  },
-  {
-    name: "Tech A",
-    role: "Mobile Device Specialist", 
-    experience: "5+ years",
-    specialties: ["iPhone Repair", "Samsung Repair", "Screen Replacement"],
-    image: "/placeholder-avatar.jpg"
-  },
-  {
-    name: "Tech B",
-    role: "Hardware Specialist",
-    experience: "7+ years", 
-    specialties: ["Desktop Repair", "Component Upgrades", "Gaming PCs"],
-    image: "/placeholder-avatar.jpg"
   }
 ]
 
@@ -205,34 +180,11 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {team.map((member, index) => (
-              <Card key={index} className="text-center border-0 shadow-lg">
-                <CardHeader>
-                  <div className="w-24 h-24 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center">
-                    <User className="h-12 w-12 text-gray-400" />
-                  </div>
-                  <CardTitle className="text-xl">{member.name}</CardTitle>
-                  <CardDescription>{member.role}</CardDescription>
-                  <Badge variant="outline" className="w-fit mx-auto">
-                    {member.experience}
-                  </Badge>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <p className="font-medium text-sm">Specialties:</p>
-                    <div className="flex flex-wrap gap-1 justify-center">
-                      {member.specialties.map((specialty, idx) => (
-                        <Badge key={idx} variant="secondary" className="text-xs">
-                          {specialty}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <TeamSection 
+            columns={3} 
+            showAll={true}
+            className="max-w-5xl mx-auto"
+          />
         </div>
       </section>
 
@@ -311,20 +263,31 @@ export default function AboutPage() {
       {/* Location Info */}
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-8">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Visit Our Store</h3>
+              <p className="text-xl text-gray-600">Located in Qadian, Punjab, India</p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8 mb-8">
               <div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-6">Visit Our Store</h3>
+                <h4 className="text-2xl font-bold text-gray-900 mb-6">Location Details</h4>
                 <div className="space-y-4">
                   <div className="flex items-start space-x-3">
-                    <MapPin className="h-5 w-5 text-primary mt-1" />
+                    <MapPin className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Address</p>
-                      <p className="text-gray-600">123 Tech Street<br />Computer City, TC 12345</p>
+                      <p className="text-gray-600">
+                        Sunny Computers<br />
+                        B03-0500, Buttar Road<br />
+                        Qadian, Punjab 143516<br />
+                        District: Gurdaspur, Tehsil: Batala<br />
+                        India
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
-                    <Clock className="h-5 w-5 text-primary mt-1" />
+                    <Clock className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Business Hours</p>
                       <p className="text-gray-600">
@@ -335,24 +298,42 @@ export default function AboutPage() {
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
-                    <Phone className="h-5 w-5 text-primary mt-1" />
+                    <Phone className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                     <div>
                       <p className="font-medium">Contact</p>
                       <p className="text-gray-600">
-                        Phone: +1 (234) 567-8900<br />
-                        Email: info@sunnyscsr.com
+                        Email: sunnyqadian@gmail.com
                       </p>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="bg-gray-200 rounded-lg h-64 flex items-center justify-center">
-                <div className="text-center text-gray-500">
-                  <MapPin className="h-12 w-12 mx-auto mb-2" />
-                  <p>Store Location Map</p>
-                  <p className="text-sm">Interactive map would go here</p>
-                </div>
+              <div className="rounded-lg overflow-hidden shadow-lg">
+                <iframe 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d54686.89!2d75.3370222!3d31.8213882!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391bbfa98f9bb067%3A0xd36822b5a23848e0!2sQadian%2C%20Punjab%20143516!5e0!3m2!1sen!2sin!4v1"
+                  width="100%"
+                  height="100%"
+                  className="w-full h-64 sm:h-80 md:h-96 rounded-lg"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  title="Sunny Computers Location - Qadian, Punjab"
+                />
               </div>
+            </div>
+
+            <div className="bg-white rounded-lg p-6 shadow-md">
+              <h4 className="text-xl font-bold text-gray-900 mb-4">Find Us</h4>
+              <p className="text-gray-600 mb-4">
+                We&apos;re located in the heart of Qadian, easily accessible from Batala and Gurdaspur. 
+                Look for our store on Buttar Road. Parking is available nearby.
+              </p>
+              <Button>
+                <Link href="https://www.google.com/maps/place/Qadian,+Punjab+143516/@31.8213882,75.3370222,13z" target="_blank" rel="noopener noreferrer">
+                  Get Directions <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
