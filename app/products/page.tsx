@@ -21,8 +21,6 @@ import { useSettings } from "@/lib/settings-context"
 import { toast } from "sonner"
 import Image from "next/image"
 import Link from "next/link"
-import { Navbar } from "@/components/Navbar"
-import { Footer } from "@/components/footer"
 import { formatPrice } from "@/lib/currency"
 
 interface Product {
@@ -172,8 +170,7 @@ export default function ProductsPage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <Navbar />
-        <div className="pt-24 pb-16">
+        <div className="pb-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center min-h-[400px]">
               <div className="text-center">
@@ -183,16 +180,14 @@ export default function ProductsPage() {
             </div>
           </div>
         </div>
-        <Footer />
       </main>
     )
   }
 
   return (
     <main className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Navbar />
       
-      <div className="pt-24 pb-16">
+      <div className="pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
@@ -483,8 +478,6 @@ export default function ProductsPage() {
         )}
         </div>
       </div>
-
-      <Footer />
     </main>
   )
 }
