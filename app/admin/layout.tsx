@@ -95,7 +95,7 @@ export default function AdminLayout({
               alt="Logo" 
               width={32} 
               height={32} 
-              className="w-8 h-8 object-contain"
+              className="w-8 h-8 object-contain rounded-full"
             />
             <div>
               <h2 className="text-base font-bold text-gray-900 dark:text-white">Sunny Computers</h2>
@@ -129,7 +129,7 @@ export default function AdminLayout({
               alt="Logo" 
               width={32} 
               height={32} 
-              className="w-8 h-8 object-contain shrink-0"
+              className="w-8 h-8 object-contain shrink-0 rounded-full"
             />
             {isSidebarExpanded && (
               <div className="overflow-hidden">
@@ -190,7 +190,7 @@ export default function AdminLayout({
                   alt="Logo" 
                   width={40} 
                   height={40} 
-                  className="w-10 h-10 object-contain"
+                  className="w-10 h-10 object-contain rounded-full"
                 />
                 <div>
                   <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny Computers</h2>

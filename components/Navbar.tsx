@@ -52,7 +52,7 @@ export function Navbar() {
             alt="Sunny Computers Logo" 
             width={40} 
             height={40} 
-            className="w-7 h-7 sm:w-10 sm:h-10 object-contain"
+            className="w-7 h-7 sm:w-10 sm:h-10 object-contain rounded-full"
           />
           <span className="font-bold text-sm sm:text-lg text-black dark:text-white hidden sm:block">
             Sunny Computers
@@ -188,7 +188,7 @@ export function Navbar() {
                   alt="Sunny Computers" 
                   width={40} 
                   height={40} 
-                  className="w-10 h-10 object-contain"
+                  className="w-10 h-10 object-contain rounded-full"
                 />
                 <div>
                   <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny Computers</h2>

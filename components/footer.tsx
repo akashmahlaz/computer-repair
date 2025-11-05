@@ -15,7 +15,7 @@ export function Footer() {
                 alt="Sunny Computers Logo" 
                 width={32} 
                 height={32} 
-                className="w-8 h-8 object-contain"
+                className="w-8 h-8 object-contain rounded-full"
               />
               <span className="font-bold text-base sm:text-lg">Sunny Computers</span>
             </div>
