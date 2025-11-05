@@ -91,7 +91,7 @@ export default function AdminLayout({
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
             <Image 
-              src="/logo.png" 
+              src="/sunny.jpg" 
               alt="Logo" 
               width={32} 
               height={32} 
@@ -125,7 +125,7 @@ export default function AdminLayout({
         <div className="border-b border-gray-200 dark:border-gray-800 p-4">
           <div className="flex items-center gap-3">
             <Image 
-              src="/logo.png" 
+              src="/sunny.jpg" 
               alt="Logo" 
               width={32} 
               height={32} 
@@ -186,7 +186,7 @@ export default function AdminLayout({
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-800">
               <div className="flex items-center gap-3">
                 <Image 
-                  src="/logo.png" 
+                  src="/sunny.jpg" 
                   alt="Logo" 
                   width={40} 
                   height={40} 

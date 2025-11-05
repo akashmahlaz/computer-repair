@@ -48,14 +48,14 @@ export function Navbar() {
         {/* Logo */}
         <Link href="/" className="flex items-center space-x-2 shrink-0">
           <Image 
-            src="/logo.png" 
-            alt="Sunny's Tech Logo" 
+            src="/sunny.jpg" 
+            alt="Sunny Computers Logo" 
             width={40} 
             height={40} 
             className="w-7 h-7 sm:w-10 sm:h-10 object-contain"
           />
           <span className="font-bold text-sm sm:text-lg text-black dark:text-white hidden sm:block">
-            Sunny&apos;s Tech
+            Sunny Computers
           </span>
         </Link>
 
@@ -184,14 +184,14 @@ export function Navbar() {
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800">
               <div className="flex items-center space-x-3">
                 <Image 
-                  src="/logo.png" 
-                  alt="Sunny's Tech" 
+                  src="/sunny.jpg" 
+                  alt="Sunny Computers" 
                   width={40} 
                   height={40} 
                   className="w-10 h-10 object-contain"
                 />
                 <div>
-                  <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny&apos;s Tech</h2>
+                  <h2 className="font-bold text-lg text-gray-900 dark:text-white">Sunny Computers</h2>
                   <p className="text-xs text-gray-500 dark:text-gray-400">Computer Repair & Services</p>
                 </div>
               </div>

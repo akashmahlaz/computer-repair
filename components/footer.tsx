@@ -11,13 +11,13 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <Image 
-                src="/logo.png" 
-                alt="Sunny's Tech Logo" 
+                src="/sunny.jpg" 
+                alt="Sunny Computers Logo" 
                 width={32} 
                 height={32} 
                 className="w-8 h-8 object-contain"
               />
-              <span className="font-bold text-base sm:text-lg">Sunny&apos;s Tech</span>
+              <span className="font-bold text-base sm:text-lg">Sunny Computers</span>
             </div>
             <p className="text-sm text-gray-400">Professional computer repair and custom PC building services.</p>
           </div>
@@ -114,7 +114,7 @@ export function Footer() {
 
         {/* Bottom */}
         <div className="border-t border-gray-800 pt-6 sm:pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-400">
-          <p className="text-center sm:text-left">&copy; 2025 Sunny&apos;s Tech. All rights reserved.</p>
+          <p className="text-center sm:text-left">&copy; 2025 Sunny Computers. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-4 sm:gap-6">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
