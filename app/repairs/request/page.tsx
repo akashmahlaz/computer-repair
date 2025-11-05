@@ -1,57 +1,41 @@
-"use client"
+﻿"use client"
 
 import { useState } from "react"
 import { useSession } from "@/lib/auth.client"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/mobile"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/mobile"
-import { Input } from "@/components/mobile"
-import { Label } from "@/components/mobile"
-import { Textarea } from "@/components/mobile"
-import { Select } from "@/components/mobile"
-import type { SelectOption } from "@/components/mobile"
-import { Checkbox } from "@/components/mobile"
-import { Badge } from "@/components/mobile"
-import { toast } from "react-hot-toast"
-import { Upload, X, Wrench, Smartphone, Monitor, Printer } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { toast } from "sonner"
+import { Wrench, Phone, MapPin, Clock, CheckCircle2, Loader2 } from "lucide-react"
 
 const deviceTypes = [
-  { value: "laptop", label: "Laptop", icon: Monitor },
-  { value: "desktop", label: "Desktop Computer", icon: Monitor },
-  { value: "smartphone", label: "Smartphone", icon: Smartphone },
-  { value: "tablet", label: "Tablet", icon: Smartphone },
-  { value: "printer", label: "Printer", icon: Printer },
-  { value: "other", label: "Other", icon: Wrench }
+  { value: "laptop", label: "Laptop" },
+  { value: "desktop", label: "Desktop Computer" },
+  { value: "smartphone", label: "Smartphone" },
+  { value: "tablet", label: "Tablet" },
+  { value: "printer", label: "Printer" },
+  { value: "other", label: "Other Device" }
 ]
 
-const commonIssues = [
-  "Screen not working",
-  "Won't turn on",
-  "Slow performance",
-  "Overheating",
-  "Battery issues",
-  "Keyboard/mouse problems",
-  "Software issues",
-  "Virus/malware",
-  "Data recovery",
-  "Hardware upgrade",
-  "Water damage",
-  "Broken screen",
-  "Charging problems",
-  "Network connectivity issues"
+const brands = [
+  { value: "Dell", label: "Dell" },
+  { value: "HP", label: "HP" },
+  { value: "Lenovo", label: "Lenovo" },
+  { value: "Apple", label: "Apple" },
+  { value: "ASUS", label: "ASUS" },
+  { value: "Acer", label: "Acer" },
+  { value: "Samsung", label: "Samsung" },
+  { value: "Other", label: "Other" }
 ]
 
 const urgencyLevels = [
-  { value: "low", label: "Low - Within 1 week", color: "bg-green-500" },
-  { value: "medium", label: "Medium - Within 3 days", color: "bg-yellow-500" },
-  { value: "high", label: "High - Within 24 hours", color: "bg-orange-500" },
-  { value: "urgent", label: "Urgent - ASAP", color: "bg-red-500" }
-]
-
-const warrantyStatusOptions: SelectOption[] = [
-  { value: "active", label: "Active Warranty" },
-  { value: "expired", label: "Expired Warranty" },
-  { value: "unknown", label: "Unknown" }
+  { value: "low", label: "Low - Within 1 week" },
+  { value: "medium", label: "Medium - Within 3 days" },
+  { value: "high", label: "High - Within 24 hours" }
 ]
 
 export default function RepairRequestPage() {
@@ -62,51 +46,17 @@ export default function RepairRequestPage() {
     deviceType: "",
     brand: "",
     deviceModel: "",
-    serialNumber: "",
     issueDescription: "",
-    selectedIssues: [] as string[],
-    urgency: "",
-    contactPreference: "phone",
-    pickupAddress: "",
-    dropoffPreferred: false,
-    warrantyStatus: "unknown",
-    previousRepairs: "",
-    estimatedValue: "",
-    backupNeeded: false,
-    dataRecovery: false,
-    customerNotes: ""
+    urgency: "medium",
+    phone: "",
+    pickupAddress: ""
   })
 
-  const [uploadedImages, setUploadedImages] = useState<File[]>([])
   const [loading, setLoading] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
-  const handleInputChange = (field: string, value: string | boolean | string[]) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }))
-  }
-
-  const handleIssueToggle = (issue: string) => {
-    setFormData(prev => ({
-      ...prev,
-      selectedIssues: prev.selectedIssues.includes(issue)
-        ? prev.selectedIssues.filter(i => i !== issue)
-        : [...prev.selectedIssues, issue]
-    }))
-  }
-
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || [])
-    if (files.length + uploadedImages.length > 5) {
-      toast.error("Maximum 5 images allowed")
-      return
-    }
-    setUploadedImages(prev => [...prev, ...files])
-  }
-
-  const removeImage = (index: number) => {
-    setUploadedImages(prev => prev.filter((_, i) => i !== index))
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -118,7 +68,7 @@ export default function RepairRequestPage() {
       return
     }
 
-    if (!formData.deviceType || !formData.issueDescription) {
+    if (!formData.deviceType || !formData.brand || !formData.issueDescription || !formData.phone) {
       toast.error("Please fill in all required fields")
       return
     }
@@ -126,338 +76,273 @@ export default function RepairRequestPage() {
     setLoading(true)
 
     try {
-      // Upload images to Cloudinary first (if any)
-      let imageUrls: string[] = []
-      
-      if (uploadedImages.length > 0) {
-        const imageFormData = new FormData()
-        uploadedImages.forEach(file => {
-          imageFormData.append("files", file)
-        })
-
-        const uploadResponse = await fetch("/api/upload", {
-          method: "POST",
-          body: imageFormData
-        })
-
-        if (uploadResponse.ok) {
-          const uploadResult = await uploadResponse.json()
-          imageUrls = uploadResult.urls
-        }
-      }
-
-      // Create repair request
       const repairData = {
-        ...formData,
-        userId: session.user!.id,
+        deviceType: formData.deviceType,
+        brand: formData.brand,
+        deviceModel: formData.deviceModel || "Not specified",
+        issueDescription: formData.issueDescription,
+        urgency: formData.urgency,
         customerInfo: {
-          name: session.user!.name || "",
-          phone: "",
-          email: session.user!.email || ""
-        },
-        images: imageUrls,
-        status: "pending",
-        createdAt: new Date().toISOString()
+          name: session.user?.name || "",
+          phone: formData.phone,
+          email: session.user?.email || "",
+          address: formData.pickupAddress || ""
+        }
       }
 
       const response = await fetch("/api/repairs", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(repairData)
       })
 
       if (!response.ok) {
-        throw new Error("Failed to submit repair request")
+        const error = await response.json()
+        throw new Error(error.error || "Failed to submit repair request")
       }
 
       const result = await response.json()
       
-      toast.success("Repair request submitted successfully!")
-      router.push(`/repairs/${result.repairId}`)
+      setSubmitted(true)
+      toast.success(`Repair request submitted! Ticket: ${result.repairNumber}`)
+      
+      setTimeout(() => {
+        router.push("/repairs")
+      }, 2000)
 
     } catch (error) {
       console.error("Repair request error:", error)
-      toast.error("Failed to submit repair request. Please try again.")
+      toast.error(error instanceof Error ? error.message : "Failed to submit request")
     } finally {
       setLoading(false)
     }
   }
 
+  if (!session) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <Card className="max-w-md mx-auto text-center">
+          <CardContent className="pt-8 pb-8">
+            <Wrench className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+            <h2 className="text-xl font-bold mb-2">Sign In Required</h2>
+            <p className="text-muted-foreground mb-6">
+              Please sign in to submit a repair request
+            </p>
+            <Button onClick={() => router.push("/auth/sign-in")} className="w-full">
+              Sign In
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (submitted) {
+    return (
+      <div className="container mx-auto px-4 py-16">
+        <Card className="max-w-md mx-auto text-center">
+          <CardContent className="pt-8 pb-8">
+            <CheckCircle2 className="h-16 w-16 mx-auto mb-4 text-green-500" />
+            <h2 className="text-2xl font-bold mb-2">Request Submitted!</h2>
+            <p className="text-muted-foreground mb-4">
+              We have received your repair request. Our team will contact you shortly.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Redirecting to your repairs...
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Request Computer Repair</h1>
-          <p className="text-muted-foreground">
-            Get your device fixed by Sunny&apos;s expert technicians. Fill out the form below for a quick diagnosis.
-          </p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-950 dark:to-gray-900 py-6 sm:py-12">
+      <div className="container mx-auto px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-blue-100 dark:bg-blue-900 mb-3 sm:mb-4">
+              <Wrench className="h-7 w-7 sm:h-8 sm:w-8 text-blue-600 dark:text-blue-400" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-bold mb-2">Request Repair Service</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
+              Fill out the form below and we will get back to you shortly
+            </p>
+          </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Device Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Device Information</CardTitle>
-              <CardDescription>Tell us about the device you need repaired</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label>Device Type *</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
-                  {deviceTypes.map((type) => {
-                    const Icon = type.icon
-                    return (
-                      <div
-                        key={type.value}
-                        className={`
-                          p-4 border rounded-lg cursor-pointer transition-all
-                          ${formData.deviceType === type.value 
-                            ? "border-primary bg-primary/5" 
-                            : "border-border hover:border-primary/50"
-                          }
-                        `}
-                        onClick={() => handleInputChange("deviceType", type.value)}
-                      >
-                        <Icon className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                        <p className="text-sm text-center font-medium">{type.label}</p>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">Device Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="brand">Brand</Label>
-                  <Input
-                    id="brand"
-                    placeholder="e.g., Dell, Apple, HP"
+                  <Label htmlFor="deviceType" className="required">Device Type</Label>
+                  <Select
+                    value={formData.deviceType}
+                    onValueChange={(value) => handleInputChange("deviceType", value)}
+                  >
+                    <SelectTrigger id="deviceType">
+                      <SelectValue placeholder="Select device type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {deviceTypes.map((type) => (
+                        <SelectItem key={type.value} value={type.value}>
+                          {type.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="brand" className="required">Brand</Label>
+                  <Select
                     value={formData.brand}
-                    onChange={(e) => handleInputChange("brand", e.target.value)}
-                  />
+                    onValueChange={(value) => handleInputChange("brand", value)}
+                  >
+                    <SelectTrigger id="brand">
+                      <SelectValue placeholder="Select brand" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {brands.map((brand) => (
+                        <SelectItem key={brand.value} value={brand.value}>
+                          {brand.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+
                 <div>
-                  <Label htmlFor="model">Model</Label>
+                  <Label htmlFor="deviceModel">Model (Optional)</Label>
                   <Input
-                    id="model"
-                    placeholder="e.g., MacBook Pro, Inspiron 15"
+                    id="deviceModel"
                     value={formData.deviceModel}
                     onChange={(e) => handleInputChange("deviceModel", e.target.value)}
+                    placeholder="e.g., ThinkPad X1, MacBook Pro"
                   />
                 </div>
-              </div>
+              </CardContent>
+            </Card>
 
-              <div>
-                <Label htmlFor="serialNumber">Serial Number (if available)</Label>
-                <Input
-                  id="serialNumber"
-                  placeholder="Device serial number"
-                  value={formData.serialNumber}
-                  onChange={(e) => handleInputChange("serialNumber", e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Issue Description */}
-          <Card>
-            <CardHeader>
-              <CardTitle>What&apos;s the problem?</CardTitle>
-              <CardDescription>Select common issues or describe the problem in detail</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label className="mb-3 block">Common Issues (select all that apply)</Label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {commonIssues.map((issue) => (
-                    <button
-                      key={issue}
-                      type="button"
-                      onClick={() => handleIssueToggle(issue)}
-                      className="touch-manipulation active:scale-95 transition-transform"
-                    >
-                      <Badge
-                        variant={formData.selectedIssues.includes(issue) ? "default" : "outline"}
-                        className="cursor-pointer justify-center py-2 px-3 w-full"
-                      >
-                        {issue}
-                      </Badge>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="issueDescription">Detailed Description *</Label>
-                <Textarea
-                  id="issueDescription"
-                  placeholder="Please describe the issue in detail. When did it start? What were you doing when it happened? Any error messages?"
-                  rows={4}
-                  value={formData.issueDescription}
-                  onChange={(e) => handleInputChange("issueDescription", e.target.value)}
-                  required
-                />
-              </div>
-
-              <div>
-                <Label>Urgency Level</Label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
-                  {urgencyLevels.map((level) => (
-                    <div
-                      key={level.value}
-                      className={`
-                        p-3 border rounded-lg cursor-pointer transition-all
-                        ${formData.urgency === level.value 
-                          ? "border-primary bg-primary/5" 
-                          : "border-border hover:border-primary/50"
-                        }
-                      `}
-                      onClick={() => handleInputChange("urgency", level.value)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-3 h-3 rounded-full ${level.color}`}></div>
-                        <span className="font-medium">{level.label}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Images Upload */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Photos of the Issue (Optional)</CardTitle>
-              <CardDescription>Upload photos to help us better understand the problem (max 5 images)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {uploadedImages.length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    {uploadedImages.map((file, index) => (
-                      <div key={index} className="relative">
-                        <img
-                          src={URL.createObjectURL(file)}
-                          alt={`Upload ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeImage(index)}
-                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                
-                {uploadedImages.length < 5 && (
-                  <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
-                    <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground mb-2">Click to upload or drag and drop</p>
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                    <p className="text-xs text-muted-foreground">PNG, JPG up to 10MB each</p>
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Additional Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Additional Information</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">What is Wrong?</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="warrantyStatus">Warranty Status</Label>
-                  <Select 
-                    value={formData.warrantyStatus} 
-                    onChange={(value) => handleInputChange("warrantyStatus", value)}
-                    options={warrantyStatusOptions}
-                    placeholder="Select warranty status"
+                  <Label htmlFor="issueDescription" className="required">Describe the Issue</Label>
+                  <Textarea
+                    id="issueDescription"
+                    value={formData.issueDescription}
+                    onChange={(e) => handleInputChange("issueDescription", e.target.value)}
+                    placeholder="Please describe the problem in detail..."
+                    rows={4}
+                    className="resize-none"
                   />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Be as specific as possible for faster diagnosis
+                  </p>
                 </div>
+
                 <div>
-                  <Label htmlFor="estimatedValue">Estimated Device Value</Label>
+                  <Label htmlFor="urgency" className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    Urgency Level
+                  </Label>
+                  <Select
+                    value={formData.urgency}
+                    onValueChange={(value) => handleInputChange("urgency", value)}
+                  >
+                    <SelectTrigger id="urgency">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {urgencyLevels.map((level) => (
+                        <SelectItem key={level.value} value={level.value}>
+                          {level.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg sm:text-xl">Contact Details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="phone" className="required flex items-center gap-2">
+                    <Phone className="h-4 w-4" />
+                    Phone Number
+                  </Label>
                   <Input
-                    id="estimatedValue"
-                    placeholder="e.g., $500"
-                    value={formData.estimatedValue}
-                    onChange={(e) => handleInputChange("estimatedValue", e.target.value)}
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => handleInputChange("phone", e.target.value)}
+                    placeholder="Enter your phone number"
                   />
                 </div>
-              </div>
 
-              <div>
-                <Label htmlFor="previousRepairs">Previous Repairs (if any)</Label>
-                <Textarea
-                  id="previousRepairs"
-                  placeholder="Describe any previous repairs or modifications"
-                  value={formData.previousRepairs}
-                  onChange={(e) => handleInputChange("previousRepairs", e.target.value)}
-                />
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    checked={formData.backupNeeded}
-                    onCheckedChange={(checked) => handleInputChange("backupNeeded", checked)}
+                <div>
+                  <Label htmlFor="pickupAddress" className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    Pickup Address (Optional)
+                  </Label>
+                  <Textarea
+                    id="pickupAddress"
+                    value={formData.pickupAddress}
+                    onChange={(e) => handleInputChange("pickupAddress", e.target.value)}
+                    placeholder="Enter address if you need pickup service"
+                    rows={2}
+                    className="resize-none"
                   />
-                  <Label>I need my data backed up before repair</Label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Leave blank if you will drop off the device
+                  </p>
                 </div>
+              </CardContent>
+            </Card>
 
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    checked={formData.dataRecovery}
-                    onCheckedChange={(checked) => handleInputChange("dataRecovery", checked)}
-                  />
-                  <Label>I need data recovery services</Label>
-                </div>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.back()}
+                className="flex-1 order-2 sm:order-1"
+                disabled={loading}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="flex-1 order-1 sm:order-2"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <Wrench className="mr-2 h-4 w-4" />
+                    Submit Request
+                  </>
+                )}
+              </Button>
+            </div>
 
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    checked={formData.dropoffPreferred}
-                    onCheckedChange={(checked) => handleInputChange("dropoffPreferred", checked)}
-                  />
-                  <Label>I prefer to drop off the device at your location</Label>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="customerNotes">Additional Notes</Label>
-                <Textarea
-                  id="customerNotes"
-                  placeholder="Any other information you'd like us to know"
-                  value={formData.customerNotes}
-                  onChange={(e) => handleInputChange("customerNotes", e.target.value)}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="flex justify-end space-x-4">
-            <Button type="button" variant="outline" onClick={() => router.back()}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Submitting..." : "Submit Repair Request"}
-            </Button>
-          </div>
-        </form>
+            <p className="text-xs text-center text-muted-foreground">
+              * Required fields. We will contact you within 24 hours to confirm your repair request.
+            </p>
+          </form>
+        </div>
       </div>
     </div>
   )

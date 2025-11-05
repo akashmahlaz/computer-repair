@@ -171,7 +171,7 @@ export default function ServicesPage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline">
-                <Link href="#contact">Get Free Quote</Link>
+                <Link href="/contact">Get Free Quote</Link>
               </Button>
             </div>
           </div>

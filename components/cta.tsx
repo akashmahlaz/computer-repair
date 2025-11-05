@@ -1,5 +1,6 @@
 import { Button } from "@/components/mobile"
 import { ArrowRight } from "lucide-react"
+import Link from "next/link"
 
 export function CTA() {
   return (
@@ -13,21 +14,25 @@ export function CTA() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button size="lg" className="bg-primary-foreground hover:bg-primary-foreground/90 text-primary gap-2">
+         <Link href = {"/repair"}>
+         <Button size="lg" className="bg-primary-foreground hover:bg-primary-foreground/90 text-primary gap-2">
             Book Repair
             <ArrowRight className="w-4 h-4" />
           </Button>
+         </Link>
+          <Link href = {"/products"}>
           <Button
             size="lg"
             variant="outline"
-            className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground/10 bg-transparent"
+            className="border-primary-foreground text-blue-500  hover:bg-green-500 bg-blue-500"
           >
             Shop Components
           </Button>
+          </Link>
         </div>
 
         <div className="pt-8 border-t border-primary-foreground/20">
-          <p className="text-sm opacity-75">📞 Call us: (555) 123-4567 | 📧 Email: support@techrepairpro.com</p>
+          <p className="text-sm text-center text-balance opacity-75">📞 Call us: (+91) 9876543210 | 📧 Email: info@sunnycomputersqadian.com</p>
         </div>
       </div>
     </section>

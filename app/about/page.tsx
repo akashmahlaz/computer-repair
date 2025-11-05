@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import TeamSection from "@/components/team-section"
+import Image from "next/image"
 
 const stats = [
   { icon: Users, label: "Happy Customers", value: "500+" },
@@ -123,9 +124,9 @@ export default function AboutPage() {
               </Button>
             </div>
             <div className="relative">
-              <div className="aspect-square rounded-2xl bg-linear-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
+              <div className="aspect-square rounded-4xl bg-linear-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
                 <div className="text-center">
-                  <Wrench className="h-24 w-24 text-primary mx-auto mb-4" />
+                  <Image src = {"https://www.insureon.com/-/media/industry-and-professions/imagery/information-technology/computer-repair-business/image_computer-repair.png?h=300&iar=0&w=456&rev=06a7390b5a12485ca98b233bb809fe04"} alt = "About" width={1000} height={1000} className="h-screen w-full text-primary mx-auto mb-4 rounded-4xl" />
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">10+ Years</h3>
                   <p className="text-gray-600">Serving the Community</p>
                 </div>
@@ -250,8 +251,8 @@ export default function AboutPage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" >
-                <Link href="tel:+1234567890" className="text-primary-foreground border-primary-foreground hover:bg-primary-foreground hover:text-primary">
-                  <Phone className="mr-2 h-5 w-5" />
+                <Link href="tel:+919915478886" className=" hover:text-primary">
+                  <Phone className=" h-5 w-5" />
                   Call Us Now
                 </Link>
               </Button>
