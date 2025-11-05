@@ -55,9 +55,6 @@ export default function AdminTeamPage() {
 
   useEffect(() => {
     if (session?.user) {
-      if (session.user.role !== "admin") {
-        redirect("/")
-      }
       fetchTeamMembers()
     }
   }, [session])

@@ -44,7 +44,7 @@ const features = [
 const packages = [
   {
     name: "Basic Package",
-    price: "$299",
+    price: "₹7,000",
     cameras: "2 Cameras",
     features: [
       "HD 1080p Resolution",
@@ -56,7 +56,7 @@ const packages = [
   },
   {
     name: "Standard Package",
-    price: "$599",
+    price: "₹14,000",
     cameras: "4 Cameras",
     features: [
       "Full HD 1080p Resolution",
@@ -70,7 +70,7 @@ const packages = [
   },
   {
     name: "Premium Package",
-    price: "$1,299",
+    price: "₹28,000",
     cameras: "8 Cameras",
     features: [
       "4K Ultra HD Resolution",
