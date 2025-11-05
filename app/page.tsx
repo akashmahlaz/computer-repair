@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      <div className="pt-20">
+      <div className="pt-24">
         <Hero />
         <Services />
         <ProductShowcase />
