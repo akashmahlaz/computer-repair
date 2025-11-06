@@ -259,13 +259,15 @@ const orderSchema = new Schema<IOrder>({
 export interface IRepairRequest extends Document {
   _id: string
   ticketNumber: string
+  repairNumber: string // Alias for ticketNumber for frontend compatibility
   userId: string
   deviceType: string
   brand: string
   deviceModel: string
   issueDescription: string
   images?: string[]
-  status: "received" | "diagnosed" | "waiting-approval" | "in-progress" | "completed" | "delivered" | "cancelled"
+  status: "pending" | "received" | "diagnosed" | "approved" | "waiting-approval" | "in-progress" | "completed" | "delivered" | "cancelled"
+  urgency?: "low" | "medium" | "high" | "urgent"
   priority: "low" | "medium" | "high" | "urgent"
   assignedTechnician?: string
   estimatedCost?: number
@@ -296,8 +298,12 @@ const repairRequestSchema = new Schema<IRepairRequest>({
   images: [{ type: String }],
   status: { 
     type: String, 
-    enum: ["received", "diagnosed", "waiting-approval", "in-progress", "completed", "delivered", "cancelled"], 
-    default: "received" 
+    enum: ["pending", "received", "diagnosed", "approved", "waiting-approval", "in-progress", "completed", "delivered", "cancelled"], 
+    default: "pending" 
+  },
+  urgency: {
+    type: String,
+    enum: ["low", "medium", "high", "urgent"]
   },
   priority: { 
     type: String, 
@@ -319,7 +325,16 @@ const repairRequestSchema = new Schema<IRepairRequest>({
   actualCompletion: { type: Date },
   customerNotes: { type: String },
   technicianNotes: { type: String }
-}, { timestamps: true })
+}, { 
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
+})
+
+// Virtual field for frontend compatibility
+repairRequestSchema.virtual('repairNumber').get(function() {
+  return this.ticketNumber
+})
 
 // Category Model
 export interface ICategory extends Document {
@@ -438,7 +453,13 @@ const settingsSchema = new Schema<ISettings>({
 export const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema)
 export const Product = mongoose.models.Product || mongoose.model<IProduct>("Product", productSchema)
 export const Order = mongoose.models.Order || mongoose.model<IOrder>("Order", orderSchema)
-export const RepairRequest = mongoose.models.RepairRequest || mongoose.model<IRepairRequest>("RepairRequest", repairRequestSchema)
+
+// Force delete cached RepairRequest model to pick up schema changes
+if (mongoose.models.RepairRequest) {
+  delete mongoose.models.RepairRequest
+}
+export const RepairRequest = mongoose.model<IRepairRequest>("RepairRequest", repairRequestSchema)
+
 export const Category = mongoose.models.Category || mongoose.model<ICategory>("Category", categorySchema)
 export const Brand = mongoose.models.Brand || mongoose.model<IBrand>("Brand", brandSchema)
 export const Settings = mongoose.models.Settings || mongoose.model<ISettings>('Settings', settingsSchema)

@@ -23,28 +23,34 @@ export async function POST(req: NextRequest) {
     await connectDB()
 
     // Generate repair ticket number
-    const repairNumber = `RPR-${Date.now()}`
+    const ticketNumber = `RPR-${Date.now()}`
+
+    // Extract customer info if provided
+    const customerInfo = repairData.customerInfo || {}
+
+    // Prepare repair data
+    const repairPayload = {
+      ticketNumber,
+      userId: session.user.id,
+      deviceType: repairData.deviceType,
+      brand: repairData.brand,
+      deviceModel: repairData.deviceModel || "Not specified",
+      issueDescription: repairData.issueDescription,
+      status: "pending", // Valid enum value
+      urgency: repairData.urgency || "medium",
+      priority: repairData.urgency || "medium", // Map urgency to priority
+      customerNotes: customerInfo.phone ? `Phone: ${customerInfo.phone}${customerInfo.address ? '\nAddress: ' + customerInfo.address : ''}` : undefined,
+      dateReceived: new Date()
+    }
+
+    console.log('Creating repair with data:', repairPayload)
 
     // Create repair request
-    const repair = new RepairRequest({
-      ...repairData,
-      repairNumber,
-      userId: session.user.id,
-      status: "pending",
-      technician: null,
-      estimatedCost: null,
-      actualCost: null,
-      estimatedCompletion: null,
-      actualCompletion: null,
-      diagnosis: "",
-      repairNotes: "",
-      partsUsed: [],
-      laborHours: 0,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    })
+    const repair = new RepairRequest(repairPayload)
 
     await repair.save()
+    
+    console.log('Repair saved successfully:', repair._id)
 
     // Here you would typically:
     // 1. Send confirmation email/SMS to customer
@@ -54,13 +60,28 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       repairId: repair._id.toString(),
-      repairNumber: repair.repairNumber,
+      repairNumber: ticketNumber,
       message: "Repair request submitted successfully"
     })
 
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Repair request error:", error)
-    return NextResponse.json({ error: "Failed to submit repair request" }, { status: 500 })
+    
+    // Return detailed validation errors
+    if (error && typeof error === 'object' && 'name' in error && error.name === 'ValidationError') {
+      const mongooseError = error as unknown as { errors: Record<string, { message: string }>, message: string }
+      const validationErrors = Object.values(mongooseError.errors).map((err) => err.message)
+      return NextResponse.json({ 
+        error: "Validation failed", 
+        details: validationErrors,
+        rawError: mongooseError.message 
+      }, { status: 400 })
+    }
+    
+    const errorMessage = error instanceof Error ? error.message : "Failed to submit repair request"
+    return NextResponse.json({ 
+      error: errorMessage 
+    }, { status: 500 })
   }
 }
 
@@ -90,7 +111,7 @@ export async function GET(req: NextRequest) {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .lean()
+      .lean({ virtuals: true })
 
     const total = await RepairRequest.countDocuments(query)
 

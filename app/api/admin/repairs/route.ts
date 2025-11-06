@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .lean()
+      .lean({ virtuals: true })
 
     const total = await RepairRequest.countDocuments(query)
 

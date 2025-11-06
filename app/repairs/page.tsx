@@ -30,7 +30,8 @@ import { useRouter } from "next/navigation"
 
 interface Repair {
   _id: string
-  repairNumber: string
+  repairNumber?: string
+  ticketNumber?: string
   deviceType: string
   brand: string
   deviceModel: string
@@ -120,12 +121,18 @@ export default function RepairsPage() {
     return ((currentIndex + 1) / statusOrder.length) * 100
   }
 
-  const filteredRepairs = repairs.filter(repair =>
-    repair.repairNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    repair.deviceType.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    repair.brand.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    repair.deviceModel.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const filteredRepairs = repairs.filter(repair => {
+    const searchLower = searchTerm.toLowerCase()
+    const repairId = (repair.repairNumber || repair.ticketNumber || '').toLowerCase()
+    const deviceType = (repair.deviceType || '').toLowerCase()
+    const brand = (repair.brand || '').toLowerCase()
+    const model = (repair.deviceModel || '').toLowerCase()
+    
+    return repairId.includes(searchLower) ||
+      deviceType.includes(searchLower) ||
+      brand.includes(searchLower) ||
+      model.includes(searchLower)
+  })
 
   if (loading) {
     return (
@@ -218,7 +225,9 @@ export default function RepairsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                       <div className="space-y-2 flex-1 min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <h3 className="text-sm sm:text-lg font-semibold truncate">{repair.repairNumber}</h3>
+                          <h3 className="text-sm sm:text-lg font-semibold truncate">
+                            {repair.repairNumber || repair.ticketNumber}
+                          </h3>
                           <div className="flex items-center gap-2 flex-wrap">
                             <Badge className={`${statusInfo?.color || 'bg-gray-500'} text-white text-xs`}>
                               <StatusIcon className="h-3 w-3 mr-1" />

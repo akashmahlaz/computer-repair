@@ -1,0 +1,73 @@
+883653cacb06ed6c.js:1  POST http://localhost:3000/api/auth/sign-in/social net::ERR_CONNECTION_REFUSED
+P @ 883653cacb06ed6c.js:1
+await in P
+y @ 883653cacb06ed6c.js:1
+apply @ 883653cacb06ed6c.js:1
+e @ 379c41e5023a9565.js:1
+sW @ 79d78a1511590bd6.js:19
+(anonymous) @ 79d78a1511590bd6.js:19
+tI @ 79d78a1511590bd6.js:19
+sJ @ 79d78a1511590bd6.js:19
+fE @ 79d78a1511590bd6.js:19
+fk @ 79d78a1511590bd6.js:19Understand this error
+883653cacb06ed6c.js:1  Uncaught (in promise) TypeError: Failed to fetch
+    at P (883653cacb06ed6c.js:1:15280)
+    at async y (883653cacb06ed6c.js:1:26791)
+    at async Object.apply (883653cacb06ed6c.js:1:29823)
+    at async e (379c41e5023a9565.js:1:20713)
+P @ 883653cacb06ed6c.js:1
+await in P
+y @ 883653cacb06ed6c.js:1
+apply @ 883653cacb06ed6c.js:1
+e @ 379c41e5023a9565.js:1
+sW @ 79d78a1511590bd6.js:19
+(anonymous) @ 79d78a1511590bd6.js:19
+tI @ 79d78a1511590bd6.js:19
+sJ @ 79d78a1511590bd6.js:19
+fE @ 79d78a1511590bd6.js:19
+fk @ 79d78a1511590bd6.js:19Understand this error
+883653cacb06ed6c.js:1  POST http://localhost:3000/api/auth/sign-in/social net::ERR_CONNECTION_REFUSED
+P @ 883653cacb06ed6c.js:1
+await in P
+y @ 883653cacb06ed6c.js:1
+apply @ 883653cacb06ed6c.js:1
+e @ 379c41e5023a9565.js:1
+sW @ 79d78a1511590bd6.js:19
+(anonymous) @ 79d78a1511590bd6.js:19
+tI @ 79d78a1511590bd6.js:19
+sJ @ 79d78a1511590bd6.js:19
+fE @ 79d78a1511590bd6.js:19
+fk @ 79d78a1511590bd6.js:19Understand this error
+883653cacb06ed6c.js:1  Uncaught (in promise) TypeError: Failed to fetch
+    at P (883653cacb06ed6c.js:1:15280)
+    at async y (883653cacb06ed6c.js:1:26791)
+    at async Object.apply (883653cacb06ed6c.js:1:29823)
+    at async e (379c41e5023a9565.js:1:20713)
+P @ 883653cacb06ed6c.js:1
+await in P
+y @ 883653cacb06ed6c.js:1
+apply @ 883653cacb06ed6c.js:1
+e @ 379c41e5023a9565.js:1
+sW @ 79d78a1511590bd6.js:19
+(anonymous) @ 79d78a1511590bd6.js:19
+tI @ 79d78a1511590bd6.js:19
+sJ @ 79d78a1511590bd6.js:19
+fE @ 79d78a1511590bd6.js:19
+fk @ 79d78a1511590bd6.js:19Understand this error
+883653cacb06ed6c.js:1  POST http://localhost:3000/api/auth/sign-in/social net::ERR_CONNECTION_REFUSED
+P @ 883653cacb06ed6c.js:1
+await in P
+y @ 883653cacb06ed6c.js:1
+apply @ 883653cacb06ed6c.js:1
+e @ 379c41e5023a9565.js:1
+sW @ 79d78a1511590bd6.js:19
+(anonymous) @ 79d78a1511590bd6.js:19
+tI @ 79d78a1511590bd6.js:19
+sJ @ 79d78a1511590bd6.js:19
+fE @ 79d78a1511590bd6.js:19
+fk @ 79d78a1511590bd6.js:19Understand this error
+883653cacb06ed6c.js:1  Uncaught (in promise) TypeError: Failed to fetch
+    at P (883653cacb06ed6c.js:1:15280)
+    at async y (883653cacb06ed6c.js:1:26791)
+    at async Object.apply (883653cacb06ed6c.js:1:29823)
+    at async e (379c41e5023a9565.js:1:20713)

@@ -31,7 +31,8 @@ interface Order {
 
 interface Repair {
   _id: string
-  repairNumber: string
+  repairNumber?: string
+  ticketNumber?: string
   deviceType: string
   issueDescription: string
   status: string
@@ -277,7 +278,7 @@ export default function DashboardPage() {
                   <div key={repair._id} className="border rounded-lg p-3">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm truncate">{repair.repairNumber}</p>
+                        <p className="font-medium text-sm truncate">{repair.repairNumber || repair.ticketNumber}</p>
                         <p className="text-xs text-muted-foreground truncate">{repair.deviceType}</p>
                       </div>
                       <Badge variant={getStatusColor(repair.status)} className="ml-2 text-xs">
