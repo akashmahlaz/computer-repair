@@ -22,10 +22,10 @@ const contactInfo = [
     icon: Phone,
     title: "Phone",
     details: [
-      "Contact via Email"
+      "Call us"
     ],
-    action: "Send Email",
-    link: "mailto:sunnyqadian@gmail.com"
+    action: "Phone",
+    link: "tel:+919915478886"
   },
   {
     icon: Mail,
