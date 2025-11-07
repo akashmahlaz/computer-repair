@@ -101,7 +101,7 @@ export async function POST(request: Request) {
       headers: request.headers,
     });
 
-    if (!session?.user || (session.user as any).role !== "admin") {
+    if (!session?.user || (session.user as { role?: string }).role !== "admin") {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -165,10 +165,10 @@ export async function POST(request: Request) {
     const product = await Product.create(body);
 
     return NextResponse.json({ product }, { status: 201 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error creating product:", error);
     return NextResponse.json(
-      { error: error.message || "Failed to create product" },
+      { error: error instanceof Error ? error.message : "Failed to create product" },
       { status: 500 }
     );
   }

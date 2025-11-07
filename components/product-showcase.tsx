@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/mobile"
 import { Button } from "@/components/mobile"
 import { Badge } from "@/components/mobile"
-import { Star, ShoppingCart, Heart, Eye, ArrowRight, Sparkles } from "lucide-react"
+import { Star, ShoppingCart, Heart, Eye, ArrowRight, Sparkles, Zap } from "lucide-react"
 import Link from "next/link"
 import { useCartStore } from "@/store/cart"
 import { toast } from "sonner"
@@ -39,6 +40,7 @@ const brandLogos = {
 
 export function ProductShowcase() {
   const { addItem } = useCartStore()
+  const router = useRouter()
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [wishlist, setWishlist] = useState<Set<string>>(new Set())
@@ -73,6 +75,13 @@ export function ProductShowcase() {
       category: product.category
     })
     toast.success(`${product.name} added to cart!`)
+  }
+
+  const handleBuyNow = (product: Product, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    handleAddToCart(product)
+    router.push("/checkout")
   }
 
   const toggleWishlist = (productId: string) => {
@@ -244,14 +253,29 @@ export function ProductShowcase() {
                   </div>
                   
                   {/* Add to Cart Button */}
-                  <Button 
-                    className="w-full gap-2 font-semibold hover:scale-105 transition-transform" 
-                    onClick={() => handleAddToCart(product)}
-                    disabled={product.stock === 0}
-                  >
-                    <ShoppingCart className="w-4 h-4" />
-                    {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button 
+                      variant="outline"
+                      className="gap-1 font-semibold hover:scale-105 transition-transform" 
+                      onClick={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        handleAddToCart(product)
+                      }}
+                      disabled={product.stock === 0}
+                    >
+                      <ShoppingCart className="w-3.5 h-3.5" />
+                      Add
+                    </Button>
+                    <Button 
+                      className="gap-1 font-semibold hover:scale-105 transition-transform bg-gradient-to-r from-primary to-primary/80" 
+                      onClick={(e) => handleBuyNow(product, e)}
+                      disabled={product.stock === 0}
+                    >
+                      <Zap className="w-3.5 h-3.5" />
+                      Buy Now
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

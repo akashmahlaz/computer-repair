@@ -26,15 +26,39 @@ export async function POST(req: NextRequest) {
 
     await connectDB()
 
+    // Map shippingInfo to shippingAddress format
+    const shippingAddress = {
+      name: `${orderData.shippingInfo.firstName} ${orderData.shippingInfo.lastName}`,
+      phone: orderData.shippingInfo.phone || "",
+      street: orderData.shippingInfo.address || "",
+      city: orderData.shippingInfo.city || "",
+      state: orderData.shippingInfo.state || "",
+      zipCode: orderData.shippingInfo.zipCode || orderData.shippingInfo.zip || ""
+    }
+
+    // Calculate shipping cost (remove same-day delivery option)
+    let shippingCost = 0
+    if (orderData.deliveryMethod === "express") {
+      shippingCost = 100 // Express delivery
+    } else {
+      shippingCost = 50 // Standard delivery
+    }
+
     // Create order with additional metadata
     const order = new Order({
-      ...orderData,
-      userId: session.user.id,
       orderNumber: `CSR-${Date.now()}`,
+      userId: session.user.id,
+      items: orderData.items,
+      subtotal: orderData.subtotal || orderData.total - shippingCost,
+      tax: orderData.tax || 0,
+      shipping: shippingCost,
+      total: orderData.total,
+      status: "pending",
       paymentStatus: "pending",
-      fulfillmentStatus: "processing",
-      trackingNumber: null,
-      estimatedDelivery: new Date(Date.now() + (orderData.deliveryMethod === "overnight" ? 1 : orderData.deliveryMethod === "express" ? 3 : 7) * 24 * 60 * 60 * 1000),
+      paymentMethod: orderData.paymentMethod,
+      shippingAddress,
+      billingAddress: orderData.billingAddress || shippingAddress,
+      notes: orderData.notes,
       createdAt: new Date(),
       updatedAt: new Date()
     })

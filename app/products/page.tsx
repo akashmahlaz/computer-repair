@@ -1,6 +1,7 @@
 ﻿"use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -14,7 +15,8 @@ import {
   SlidersHorizontal, 
   Search,
   Star,
-  X
+  X,
+  Zap
 } from "lucide-react"
 import { useCartStore } from "@/store/cart"
 import { useSettings } from "@/lib/settings-context"
@@ -43,6 +45,7 @@ interface Product {
 export default function ProductsPage() {
   const { addItem } = useCartStore()
   const { settings } = useSettings()
+  const router = useRouter()
   const [products, setProducts] = useState<Product[]>([])
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -150,6 +153,12 @@ export default function ProductsPage() {
       category: product.category
     })
     toast.success(`${product.name} added to cart!`)
+  }
+
+  const handleBuyNow = (product: Product, e: React.MouseEvent) => {
+    e.preventDefault()
+    handleAddToCart(product)
+    router.push("/checkout")
   }
 
   const clearFilters = () => {
@@ -443,10 +452,9 @@ export default function ProductsPage() {
                       )}
 
                       {/* Price and Action */}
-                      <div className="flex items-center justify-between gap-2 pt-3 border-t">
-                        <div>
-                          <div className="flex items-baseline gap-2 mb-2">
-                            <span className="text-xl font-bold text-gray-900 dark:text-white">
+                      <div className="flex flex-col gap-2 pt-3 border-t">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xl font-bold text-gray-900 dark:text-white">
                             {formatPrice(product.price, settings.currencySymbol)}
                           </span>
                           {product.comparePrice && product.comparePrice > product.price && (
@@ -454,20 +462,31 @@ export default function ProductsPage() {
                               {formatPrice(product.comparePrice, settings.currencySymbol)}
                             </span>
                           )}
-                          </div>
                         </div>
-                        <Button 
-                          size="sm"
-                          onClick={(e) => {
-                            e.preventDefault()
-                            handleAddToCart(product)
-                          }}
-                          disabled={product.stock === 0}
-                          className="gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800"
-                        >
-                          <ShoppingCart className="w-4 h-4" />
-                          Add
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button 
+                            size="sm"
+                            onClick={(e) => {
+                              e.preventDefault()
+                              handleAddToCart(product)
+                            }}
+                            disabled={product.stock === 0}
+                            variant="outline"
+                            className="flex-1 gap-1"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            Add
+                          </Button>
+                          <Button 
+                            size="sm"
+                            onClick={(e) => handleBuyNow(product, e)}
+                            disabled={product.stock === 0}
+                            className="flex-1 gap-1 bg-gradient-to-r from-primary to-primary/80"
+                          >
+                            <Zap className="w-3.5 h-3.5" />
+                            Buy Now
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </CardContent>
