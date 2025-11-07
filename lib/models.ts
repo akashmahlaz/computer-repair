@@ -175,6 +175,7 @@ export interface IOrder extends Document {
   total: number
   status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled"
   paymentStatus: "pending" | "paid" | "failed" | "refunded"
+  fulfillmentStatus?: "pending" | "processing" | "shipped" | "delivered" | "cancelled"
   paymentMethod?: string
   payment?: {
     razorpayOrderId?: string
@@ -227,6 +228,11 @@ const orderSchema = new Schema<IOrder>({
     type: String, 
     enum: ["pending", "paid", "failed", "refunded"], 
     default: "pending" 
+  },
+  fulfillmentStatus: {
+    type: String,
+    enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
+    default: "pending"
   },
   paymentMethod: { type: String },
   payment: {

@@ -16,7 +16,6 @@ import {
   Clock, 
   MapPin, 
   Phone, 
-  Mail,
   CreditCard,
   Download,
   ArrowLeft 
@@ -34,16 +33,13 @@ interface OrderItem {
   image: string
 }
 
-interface ShippingInfo {
-  firstName: string
-  lastName: string
-  email: string
+interface ShippingAddress {
+  name: string
   phone: string
-  address: string
+  street: string
   city: string
   state: string
   zipCode: string
-  country: string
 }
 
 interface Order {
@@ -53,7 +49,7 @@ interface Order {
   paymentStatus: string
   fulfillmentStatus: string
   items: OrderItem[]
-  shippingInfo: ShippingInfo
+  shippingAddress: ShippingAddress
   subtotal: number
   shippingCost: number
   tax: number
@@ -104,7 +100,8 @@ export default function OrderDetailsPage() {
 
   const getCurrentStepIndex = () => {
     if (!order) return 0
-    return statusSteps.findIndex(step => step.key === order.fulfillmentStatus)
+    const status = order.fulfillmentStatus || 'pending'
+    return statusSteps.findIndex(step => step.key === status)
   }
 
   const getStatusColor = (status: string) => {
@@ -164,8 +161,8 @@ export default function OrderDetailsPage() {
             </p>
           </div>
           <div className="text-right">
-            <Badge className={getStatusColor(order.fulfillmentStatus)}>
-              {order.fulfillmentStatus.charAt(0).toUpperCase() + order.fulfillmentStatus.slice(1)}
+            <Badge className={getStatusColor(order.fulfillmentStatus || 'pending')}>
+              {(order.fulfillmentStatus || 'pending').charAt(0).toUpperCase() + (order.fulfillmentStatus || 'pending').slice(1)}
             </Badge>
             <p className="text-2xl font-bold mt-2">{formatPrice(order.total)}</p>
           </div>
@@ -287,19 +284,15 @@ export default function OrderDetailsPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 <p className="font-medium">
-                  {order.shippingInfo.firstName} {order.shippingInfo.lastName}
+                  {order.shippingAddress.name}
                 </p>
-                <p>{order.shippingInfo.address}</p>
+                <p>{order.shippingAddress.street}</p>
                 <p>
-                  {order.shippingInfo.city}, {order.shippingInfo.state} {order.shippingInfo.zipCode}
+                  {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zipCode}
                 </p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Phone className="h-4 w-4" />
-                  {order.shippingInfo.phone}
-                </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Mail className="h-4 w-4" />
-                  {order.shippingInfo.email}
+                  {order.shippingAddress.phone}
                 </div>
               </CardContent>
             </Card>

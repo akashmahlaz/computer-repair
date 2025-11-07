@@ -395,8 +395,8 @@ export default function CheckoutPage() {
               </CardContent>
             </Card>
 
-          {/* Delivery Method */}
-            <Card>
+          {/* Delivery Method - Hidden */}
+            {/* <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Truck className="h-5 w-5" />
@@ -428,7 +428,7 @@ export default function CheckoutPage() {
                   />
                 </RadioGroup>
               </CardContent>
-            </Card>
+            </Card> */}
 
             {/* Payment Method */}
             <Card>

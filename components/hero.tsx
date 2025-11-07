@@ -24,9 +24,9 @@ export function Hero() {
             {/* Left Column - Content */}
             <div className="flex flex-col justify-center">
               <h1 className="mb-6 text-4xl font-black tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-6xl">
-                Expert Computer Repair
+                A Store of Computers
                 <span className="mt-2 block bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                  At Your Doorstep
+                 Laptops and CCTV Cameras
                 </span>
               </h1>
               

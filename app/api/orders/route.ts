@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
       total: orderData.total,
       status: "pending",
       paymentStatus: "pending",
+      fulfillmentStatus: "pending",
       paymentMethod: orderData.paymentMethod,
       shippingAddress,
       billingAddress: orderData.billingAddress || shippingAddress,

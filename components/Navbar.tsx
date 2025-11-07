@@ -55,7 +55,7 @@ export function Navbar() {
             className="w-7 h-7 sm:w-10 sm:h-10 object-contain rounded-full"
           />
           <span className="font-bold text-sm sm:text-lg text-black dark:text-white hidden sm:block">
-            Sunny Computers
+            SUNNY COMPUTERS
           </span>
         </Link>
 
