@@ -6,15 +6,17 @@ import { Button } from "@/components/mobile"
 import { Input, Textarea } from "@/components/mobile"
 import { Label } from "@/components/mobile"
 import { Select, SelectOption } from "@/components/mobile"
+
 import { 
   MapPin, 
   Phone, 
   Mail, 
   Clock, 
-  MessageSquare,
+  MessageCircle,
   Send,
   Navigation,
-  Car
+  Car,
+ 
 } from "lucide-react"
 
 const contactInfo = [
@@ -127,8 +129,10 @@ export default function ContactPage() {
                 </a>
               </Button>
               <Button size="lg" variant="secondary">
-                <MessageSquare className="mr-2 h-5 w-5" />
+              <a href="https://api.whatsapp.com/send?phone=919915478886" className="flex items-center">
+                  <MessageCircle className="mr-2 h-5 w-5" />
                 Send Message
+              </a>
               </Button>
             </div>
           </div>
